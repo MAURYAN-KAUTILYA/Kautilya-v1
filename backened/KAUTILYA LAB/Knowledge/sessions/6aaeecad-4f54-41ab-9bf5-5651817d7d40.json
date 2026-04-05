@@ -15,6 +15,11 @@
       "role": "user",
       "content": "make me an login page only ui and layout",
       "ts": "2026-03-20T11:44:40.980Z"
+    },
+    {
+      "role": "user",
+      "content": "hi",
+      "ts": "2026-04-02T14:25:59.841Z"
     }
   ],
   "summary": "",
@@ -23,5 +28,31 @@
     "used": 0
   },
   "key": null,
-  "updatedAt": "2026-03-20T11:44:40.980Z"
+  "updatedAt": "2026-04-02T14:25:59.841Z",
+  "persistentCommands": {
+    "debug": false,
+    "freeze": false,
+    "nofake": false
+  },
+  "lastAssistantArtifact": "",
+  "sketchBoard": {
+    "elements": [],
+    "selectedId": null,
+    "tool": "select",
+    "brush": {
+      "kind": "pencil",
+      "color": "#1D4ED8",
+      "width": 3
+    },
+    "shapeKind": "rounded",
+    "lineKind": "straight",
+    "stickyColor": "#FDE68A"
+  },
+  "profile": {
+    "domainBias": "general",
+    "toneFormality": "direct",
+    "explanationDepth": "balanced",
+    "autonomyPreference": "balanced",
+    "updatedAt": "2026-04-02T14:25:59.836Z"
+  }
 }
