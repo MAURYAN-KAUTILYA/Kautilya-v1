@@ -1,14 +1,26 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useReducedMotion } from "framer-motion";
-import { ArrowRight } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import KautilyaLogo from "@/components/KautilyaLogo";
 import { supabase } from "@/lib/supabaseClient";
-import IntroShaderLines from "./IntroShaderLines";
+import {
+  Doc0HeroSection,
+  Doc1WhatIsSection,
+  Doc2ModelsSection,
+  Doc3IdeCliSection,
+  Doc4DocsSection,
+  Doc5CommunitySection,
+  Doc6WalletSection,
+  LandingModal,
+  getFeatureModalContent,
+  getTribunalModalContent,
+  landingContent,
+} from "./IntroLandingSections";
+import type { FeatureModalKey } from "./landing-content";
 import "./intro-cinematic.css";
 
 type IntroPhase = "symbol" | "zoom" | "reveal";
 type SessionState = "checking" | "guest" | "member";
+type ActiveModal = "tribunal" | FeatureModalKey | null;
 
 const SYMBOL_STAGE_MS = 1050;
 const REVEAL_STAGE_MS = 2580;
@@ -18,19 +30,38 @@ export default function IntroPage() {
   const prefersReducedMotion = useReducedMotion() ?? false;
   const [phase, setPhase] = useState<IntroPhase>(prefersReducedMotion ? "reveal" : "symbol");
   const [sessionState, setSessionState] = useState<SessionState>("checking");
+  const [activeModal, setActiveModal] = useState<ActiveModal>(null);
+  const originalOverflowRef = useRef({
+    html: "",
+    body: "",
+  });
 
   useEffect(() => {
-    const previousHtmlOverflow = document.documentElement.style.overflow;
-    const previousBodyOverflow = document.body.style.overflow;
+    window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+  }, []);
 
-    document.documentElement.style.overflow = "hidden";
-    document.body.style.overflow = "hidden";
+  useEffect(() => {
+    originalOverflowRef.current = {
+      html: document.documentElement.style.overflow,
+      body: document.body.style.overflow,
+    };
 
     return () => {
-      document.documentElement.style.overflow = previousHtmlOverflow;
-      document.body.style.overflow = previousBodyOverflow;
+      document.documentElement.style.overflow = originalOverflowRef.current.html;
+      document.body.style.overflow = originalOverflowRef.current.body;
     };
   }, []);
+
+  useEffect(() => {
+    if (phase !== "reveal") {
+      document.documentElement.style.overflow = "hidden";
+      document.body.style.overflow = "hidden";
+      return;
+    }
+
+    document.documentElement.style.overflow = originalOverflowRef.current.html;
+    document.body.style.overflow = originalOverflowRef.current.body;
+  }, [phase]);
 
   useEffect(() => {
     if (prefersReducedMotion) {
@@ -72,42 +103,102 @@ export default function IntroPage() {
     };
   }, []);
 
-  const handleGetStarted = () => {
+  useEffect(() => {
+    const previousTitle = document.title;
+    const existingMeta = document.querySelector('meta[name="description"]');
+    const previousDescription = existingMeta?.getAttribute("content") ?? "";
+    let meta = existingMeta;
+
+    if (!meta) {
+      meta = document.createElement("meta");
+      meta.setAttribute("name", "description");
+      document.head.appendChild(meta);
+    }
+
+    document.title = landingContent.seo.title;
+    meta.setAttribute("content", landingContent.seo.description);
+
+    return () => {
+      document.title = previousTitle;
+
+      if (existingMeta) {
+        existingMeta.setAttribute("content", previousDescription);
+      } else {
+        meta?.remove();
+      }
+    };
+  }, []);
+
+  const handleEntryAction = () => {
     navigate(sessionState === "member" ? "/dashboard" : "/login");
   };
 
+  const handleOpenTribunal = () => {
+    setActiveModal("tribunal");
+  };
+
+  const handleOpenFeatureModal = (key: FeatureModalKey) => {
+    setActiveModal(key);
+  };
+
+  const handleCloseModal = () => {
+    setActiveModal(null);
+  };
+
+  const handleModalPrimaryAction = () => {
+    handleCloseModal();
+    handleEntryAction();
+  };
+
+  const modalContent = useMemo(() => {
+    if (activeModal === "tribunal") {
+      return getTribunalModalContent();
+    }
+
+    if (activeModal) {
+      return getFeatureModalContent(activeModal);
+    }
+
+    return null;
+  }, [activeModal]);
+
   return (
-    <div className={`intro-cinematic intro-cinematic--${phase}`}>
-      <div className="intro-cinematic__stage" aria-hidden={phase === "reveal"}>
-        <div className="intro-cinematic__zoom-track" aria-hidden="true">
-          <span className="intro-cinematic__zoom-line-glow" />
-          <span className="intro-cinematic__zoom-line-core" />
-        </div>
-        <div className="intro-cinematic__mark-shell">
-          <KautilyaLogo className="intro-cinematic__mark" size={260} />
-        </div>
+    <main className="intro-landing-page">
+      <Doc0HeroSection phase={phase} sessionState={sessionState} onEntryAction={handleEntryAction} />
+
+      <div className="intro-landing-main">
+        <Doc1WhatIsSection onEntryAction={handleEntryAction} sessionState={sessionState} />
+        <Doc2ModelsSection onOpenTribunal={handleOpenTribunal} />
+        <Doc3IdeCliSection />
+        <Doc4DocsSection
+          modalKey="docs"
+          onEntryAction={handleEntryAction}
+          onOpenFeatureModal={handleOpenFeatureModal}
+          section={landingContent.doc4}
+          sessionState={sessionState}
+        />
+        <Doc5CommunitySection
+          modalKey="community"
+          onEntryAction={handleEntryAction}
+          onOpenFeatureModal={handleOpenFeatureModal}
+          section={landingContent.doc5}
+          sessionState={sessionState}
+        />
+        <Doc6WalletSection
+          modalKey="wallet"
+          onEntryAction={handleEntryAction}
+          onOpenFeatureModal={handleOpenFeatureModal}
+          section={landingContent.doc6}
+          sessionState={sessionState}
+        />
       </div>
 
-      <div className="intro-cinematic__reveal" aria-hidden={phase === "symbol"}>
-        {phase !== "symbol" ? <IntroShaderLines className="intro-cinematic__shader" /> : null}
-
-        <button
-          className="intro-cinematic__corner-cta"
-          disabled={sessionState === "checking"}
-          onClick={handleGetStarted}
-          type="button"
-        >
-          <span>Get started</span>
-          <ArrowRight size={18} strokeWidth={2.2} />
-        </button>
-
-        <div className="intro-cinematic__content-shell">
-          <h1 className="intro-cinematic__title">
-            <span className="intro-cinematic__title-brand">KAUTILYA</span>
-            <span className="intro-cinematic__title-code">CODE</span>
-          </h1>
-        </div>
-      </div>
-    </div>
+      <LandingModal
+        content={modalContent}
+        modalType={activeModal}
+        onClose={handleCloseModal}
+        onPrimaryAction={activeModal && activeModal !== "tribunal" ? handleModalPrimaryAction : null}
+      />
+    </main>
   );
 }

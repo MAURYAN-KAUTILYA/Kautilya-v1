@@ -1,0 +1,414 @@
+{
+  "seo": {
+    "title": "Kautilya Code - AI Web + IDE for Adaptive App Development",
+    "description": "Build, train, and ship apps with Kautilya Code - an adaptive AI-powered web IDE guided by Chanakya Niti ethics. Import skills, secure keys, and collaborate with the community."
+  },
+  "doc0": {
+    "eyebrow": "Built with Chanakya Niti-inspired ethics - safety-first by design.",
+    "titlePrimary": "KAUTILYA",
+    "titleAccent": "CODE",
+    "subtitle": "The next-gen AI web + IDE that builds with you.",
+    "scrollLabel": "Scroll to continue"
+  },
+  "doc1": {
+    "id": "what-is",
+    "kicker": "Document 1",
+    "headline": "Kautilya Code - The Next-Gen AI Web + IDE That Builds With You",
+    "subheadline": "Transform ideas into production-ready apps with an adaptive AI that rewires workflows to your needs - guided by Chanakya Niti and built-in ethical guardrails.",
+    "pitch": "Kautilya Code is a powerful web-first AI platform + IDE that blends human creativity with intelligent automation. It helps anyone - from solo creators to enterprise teams - design, code, and deploy apps faster. Adaptive, secure, and ethically governed, Kautilya Code learns your preferences, suggests optimal architectures, and can even rewire its behavior to match how you work.",
+    "heroBullets": [
+      {
+        "icon": "sparkles",
+        "title": "Adaptive Intelligence",
+        "body": "Personalize behavior and workflows; Kautilya evolves with you."
+      },
+      {
+        "icon": "layoutDashboard",
+        "title": "End-to-End IDE",
+        "body": "From idea to deployment - code, test, run."
+      },
+      {
+        "icon": "shield",
+        "title": "Ethical by Design",
+        "body": "Chanakya Niti-inspired policies and tribunal validation keep outputs aligned and trustworthy."
+      },
+      {
+        "icon": "globe",
+        "title": "One Web, Infinite Power",
+        "body": "Everything runs in-browser - no heavy installs required."
+      }
+    ],
+    "ctas": [
+      {
+        "label": "Start Building",
+        "variant": "primary",
+        "actionType": "entry",
+        "target": "entry"
+      },
+      {
+        "label": "Explore Models & Docs",
+        "variant": "secondary",
+        "actionType": "anchor",
+        "target": "models"
+      }
+    ],
+    "cards": [
+      {
+        "icon": "wandSparkles",
+        "title": "Adaptive by default",
+        "body": "Workflows bend around your habits, not the other way around. Kautilya learns how you draft, test, and review."
+      },
+      {
+        "icon": "layoutDashboard",
+        "title": "One environment, full stack",
+        "body": "Prompting, building, previewing, debugging, and deployment planning all stay inside one web-native surface."
+      },
+      {
+        "icon": "shield",
+        "title": "Trust held in the loop",
+        "body": "Tribunal validation, safety checks, and transparent product guardrails keep automation useful and accountable."
+      }
+    ],
+    "stats": [
+      {
+        "value": "1",
+        "label": "Web-native platform",
+        "detail": "No heavy installs required to get started."
+      },
+      {
+        "value": "4+",
+        "label": "Model lanes",
+        "detail": "From compact prompts to hybrid build orchestration."
+      },
+      {
+        "value": "Starter",
+        "label": "to scale",
+        "detail": "Fits solo creators, teams, and enterprise workflows."
+      },
+      {
+        "value": "Safety",
+        "label": "first",
+        "detail": "Guided by ethical review and continuous monitoring."
+      }
+    ],
+    "testimonial": {
+      "quote": "Kautilya Code feels like a web IDE that adapts to how I think instead of forcing me into a fixed toolchain.",
+      "author": "Early product design partner"
+    },
+    "mediaPlaceholder": {
+      "eyebrow": "Hero preview",
+      "accentLabel": "Adaptive build flow",
+      "title": "Landing video and hero imagery",
+      "description": "Branded product mockup for the cinematic intro, guided build surface, and launch flow.",
+      "primaryImageSrc": "mockup:hero-primary",
+      "secondaryImageSrc": "mockup:hero-secondary"
+    }
+  },
+  "doc2": {
+    "id": "models",
+    "kicker": "Document 2",
+    "heading": "Built on powerful models - designed for safety, speed, and depth",
+    "intro": "Kautilya Code runs a family of proprietary models engineered to serve different user needs - from fast, lightweight assistants to deep-reasoning creators. Each model is iteratively evaluated through our Tribunal process: a multidisciplinary audit that tests for safety, ethics, robustness, and user-alignment before deployment.",
+    "models": [
+      {
+        "id": "812",
+        "icon": "sparkles",
+        "name": "812",
+        "subtitle": "Foundational Compact",
+        "useCase": "Low-latency prompts, quick completions, and assistants for UI work or small code snippets.",
+        "benefits": [
+          "Fast, cost-efficient responses for real-time interactions.",
+          "Ideal for lightweight drafting and immediate guidance.",
+          "A clean starting lane for everyday product tasks."
+        ],
+        "tribunalBadge": "Tribunal"
+      },
+      {
+        "id": "812hybrid",
+        "icon": "command",
+        "name": "812 hybrid",
+        "subtitle": "Balanced Builder Flow",
+        "useCase": "Hybrid sessions that need builder rhythm, context, and responsive iteration without the heaviest orchestration.",
+        "benefits": [
+          "Balanced speed and oversight for longer working sessions.",
+          "Helps keep prompts, previews, and runtime connected.",
+          "Useful for steady implementation loops."
+        ],
+        "tribunalBadge": "Tribunal"
+      },
+      {
+        "id": "812plus",
+        "icon": "layoutDashboard",
+        "name": "812+",
+        "subtitle": "Enhanced Reasoning",
+        "useCase": "Complex code generation, multi-step reasoning, architectural suggestions, and stronger instruction following.",
+        "benefits": [
+          "Improved context retention for more ambitious asks.",
+          "Stronger safety priors and better instruction fidelity.",
+          "A premium lane for concentrated, higher-stakes drafting."
+        ],
+        "tribunalBadge": "Tribunal"
+      },
+      {
+        "id": "812plushybrid",
+        "icon": "wandSparkles",
+        "name": "812+ hybrid",
+        "subtitle": "Flagship Hybrid Orchestration",
+        "useCase": "Deep builds, product strategy, and multi-agent style sessions where the full pipeline should stay awake.",
+        "benefits": [
+          "Pairs premium reasoning with the full build rhythm.",
+          "Best for multi-file implementation and system design.",
+          "Feels deliberate, cinematic, and high-control."
+        ],
+        "tribunalBadge": "Tribunal"
+      },
+      {
+        "id": "8xx-pro",
+        "icon": "shield",
+        "name": "8xx Pro Series",
+        "subtitle": "Scale-ready",
+        "useCase": "Large-scale application generation, advanced evaluation, and enterprise-grade orchestration tasks.",
+        "benefits": [
+          "Extended context windows for heavyweight workflows.",
+          "Higher fidelity outputs tuned for scale.",
+          "Enterprise-ready performance and governance."
+        ],
+        "tribunalBadge": "Tribunal"
+      }
+    ],
+    "tribunal": {
+      "summary": "Each model undergoes Tribunal Runs: a layered review where automated tests, red-team scenarios, human reviewers, and ethical auditors evaluate behavior across safety, fairness, hallucination risk, and alignment to Chanakya Niti principles.",
+      "coverage": [
+        "Safety and misuse mitigation",
+        "Accuracy and hallucination checks",
+        "Ethical alignment across privacy, fairness, and transparency",
+        "Performance under adversarial prompts"
+      ],
+      "marketingLine": "Transformative, Trustworthy, Tailored, Autonomous, Seamless - Kautilya Code adapts to you, not the other way around.",
+      "modal": {
+        "eyebrow": "Tribunal Runs",
+        "title": "How Tribunal Runs protect each model before launch",
+        "description": "Tribunal Runs are layered review passes that combine automation, red-team stress tests, human judgement, and ethical auditing before any model is trusted in production.",
+        "bullets": [
+          "Automated tests check safety, robustness, and misuse resistance.",
+          "Red-team prompts probe hallucination, exploitation, and edge-case failure modes.",
+          "Human reviewers score clarity, usefulness, and instruction alignment.",
+          "Ethical auditors evaluate privacy, fairness, transparency, and Chanakya Niti-inspired principles.",
+          "Post-release monitoring keeps models under continuous observation after deployment."
+        ],
+        "primaryLabel": "Close Tribunal View"
+      }
+    },
+    "mediaPlaceholder": {
+      "eyebrow": "Model family",
+      "accentLabel": "Tribunal ready",
+      "title": "Model visuals, tribunal diagrams, and safety badges",
+      "description": "Layered placeholder mockup for model routing, tribunal review, and aligned release decisions.",
+      "primaryImageSrc": "mockup:models-primary",
+      "secondaryImageSrc": "mockup:models-secondary"
+    }
+  },
+  "doc3": {
+    "id": "ide",
+    "kicker": "Document 3",
+    "heading": "Code in the browser or in your terminal - full environment, zero friction",
+    "intro": "Kautilya Code gives you a full development environment: a web-based IDE with terminal access, and a powerful CLI so you can work the way you want. It is a complete app-building stack hosted in the cloud - scaffolding, runtime, debuggers, CI hooks, and deployment pipelines - plus first-class support for integrating and building your own AIs.",
+    "featureGroups": [
+      {
+        "icon": "layoutDashboard",
+        "title": "Web IDE",
+        "points": [
+          "Rich editor with auto-complete from Kautilya AI, inline suggestions, and live previews.",
+          "Integrated debugger, versioning, and one-click deploy.",
+          "A guided surface that keeps context, code, and output connected."
+        ]
+      },
+      {
+        "icon": "command",
+        "title": "CLI",
+        "points": [
+          "Fast local-style workflows for scaffolding apps, running tests, managing environments, and deploying.",
+          "Works with scripts, pipelines, and automation hooks.",
+          "Keeps power users in a familiar terminal rhythm."
+        ]
+      },
+      {
+        "icon": "globe",
+        "title": "Full environment",
+        "points": [
+          "One-click templates, dev containers, databases, and integrated runtimes.",
+          "Import or mount your datasets and instruction sets.",
+          "Stay web-native while still controlling the full stack."
+        ]
+      },
+      {
+        "icon": "wandSparkles",
+        "title": "AI integration and skill import",
+        "points": [
+          "Bring your own models and knowledge bases or import reusable Kautilya skill packs.",
+          "Mix authentication, payments, design systems, and domain-specific skills.",
+          "Compose your workflow instead of starting from zero."
+        ]
+      },
+      {
+        "icon": "bookOpen",
+        "title": "Accessibility-first",
+        "points": [
+          "Guided flows and pre-built app paths make shipping more approachable for new developers.",
+          "Anyone can move from idea to a working app with help from the platform.",
+          "The experience stays hands-on without becoming overwhelming."
+        ]
+      }
+    ],
+    "valueLine": "Build, test, and ship full apps - and train or attach AIs - all from a single web-native platform.",
+    "mediaPlaceholder": {
+      "eyebrow": "IDE + CLI",
+      "accentLabel": "Full environment",
+      "title": "IDE screenshots, terminal demo GIFs, or product walkthrough",
+      "description": "Placeholder product view for the browser IDE, terminal workflows, and live runtime feedback.",
+      "primaryImageSrc": "mockup:ide-primary",
+      "secondaryImageSrc": "mockup:ide-secondary"
+    }
+  },
+  "doc4": {
+    "id": "docs",
+    "kicker": "Document 4",
+    "heading": "Kautilya Docs - Your raw ideas, refined by human-first editing",
+    "description": "Kautilya Docs is a separate space from the AI workflows where the focus is solely on your creative and technical ideas. Write freely: your raw concept, notes, and drafts are preserved. Kautilya helps only with non-substantive corrections - grammar, spelling, punctuation - keeping your original intent intact while improving clarity and professionalism.",
+    "points": [
+      "Human-first preservation of ideas with no automatic rewrites of content or intent.",
+      "Light-touch corrections for grammar and spelling only - no opinionated changes.",
+      "Export polished docs into project specs, README files, or issue outlines in the IDE."
+    ],
+    "ctas": [
+      {
+        "label": "Create a Doc",
+        "variant": "primary",
+        "actionType": "modal",
+        "target": "docs"
+      },
+      {
+        "label": "Import Idea",
+        "variant": "secondary",
+        "actionType": "modal",
+        "target": "docs"
+      }
+    ],
+    "mediaPlaceholder": {
+      "eyebrow": "Docs space",
+      "accentLabel": "Human-first editing",
+      "title": "Docs UI and before/after correction example",
+      "description": "Placeholder writing surface for draft preservation, light-touch editing, and export-ready structure.",
+      "primaryImageSrc": "mockup:docs-primary",
+      "secondaryImageSrc": "mockup:docs-secondary"
+    }
+  },
+  "doc5": {
+    "id": "community",
+    "kicker": "Document 5",
+    "heading": "Join the Kautilya Community - Explore, Collaborate, and Grow",
+    "description": "The community hub connects creators, designers, and developers. Discover public AIs, web templates, UI kits, and open-source projects - or collaborate directly with top developers. Share skills, import others' modules, and co-build across teams.",
+    "points": [
+      "Explore other AIs and reuse their skill packs.",
+      "Publish projects and invite collaborators.",
+      "Browse a UI and design gallery with downloadable components.",
+      "Join mentorship and collaboration channels with experienced developers.",
+      "Grow discoverability through reputation and project showcases."
+    ],
+    "ctas": [
+      {
+        "label": "Explore Community",
+        "variant": "primary",
+        "actionType": "modal",
+        "target": "community"
+      },
+      {
+        "label": "Publish Project",
+        "variant": "secondary",
+        "actionType": "modal",
+        "target": "community"
+      }
+    ],
+    "mediaPlaceholder": {
+      "eyebrow": "Community hub",
+      "accentLabel": "Collaboration feed",
+      "title": "Community gallery, featured AIs, and partner logos",
+      "description": "Placeholder social layer for project discovery, skill reuse, featured creators, and shared momentum.",
+      "primaryImageSrc": "mockup:community-primary",
+      "secondaryImageSrc": "mockup:community-secondary"
+    }
+  },
+  "doc6": {
+    "id": "wallet",
+    "kicker": "Document 6",
+    "heading": "Kautilya Wallet - Secure keys, simple access",
+    "description": "Kautilya Wallet secures your API keys, credentials, and sensitive artifacts with encrypted storage and optional hardware-backed protection. Copy keys safely with two-step verification and revoke access at any time. Everything is designed to balance developer convenience with enterprise-grade security.",
+    "points": [
+      "Encrypted storage with user-controlled keys.",
+      "Two-step verification for key access and copying.",
+      "Role-based access and audit logs.",
+      "One-click rotate and revoke API keys.",
+      "Export and import key bundles for CI and CD."
+    ],
+    "ctas": [
+      {
+        "label": "Secure Your Keys",
+        "variant": "primary",
+        "actionType": "modal",
+        "target": "wallet"
+      },
+      {
+        "label": "Open Wallet",
+        "variant": "secondary",
+        "actionType": "modal",
+        "target": "wallet"
+      }
+    ],
+    "mediaPlaceholder": {
+      "eyebrow": "Wallet vault",
+      "accentLabel": "Secure keys",
+      "title": "Wallet UI mockup, 2FA flow, and audit timeline",
+      "description": "Placeholder security view for encrypted key access, safer copy flows, rotation, and audit history.",
+      "primaryImageSrc": "mockup:wallet-primary",
+      "secondaryImageSrc": "mockup:wallet-secondary"
+    }
+  },
+  "featureModals": {
+    "docs": {
+      "eyebrow": "Kautilya Docs preview",
+      "title": "Human-first drafting, without losing your original intent",
+      "description": "Kautilya Docs is positioned as a dedicated writing space that keeps ideas intact while improving grammar, punctuation, and presentation quality.",
+      "bullets": [
+        "Keep raw ideas, notes, and drafts preserved as written.",
+        "Apply only light-touch editorial corrections.",
+        "Promote polished writing back into specs, README files, or issue drafts."
+      ],
+      "primaryLabel": "Enter the platform",
+      "secondaryLabel": "Close"
+    },
+    "community": {
+      "eyebrow": "Community preview",
+      "title": "Explore shared AIs, publish work, and build alongside other creators",
+      "description": "The community layer is planned as a collaboration hub for projects, design kits, reusable skills, and direct co-building with experienced developers.",
+      "bullets": [
+        "Discover public AIs, templates, and UI kits.",
+        "Invite collaborators and publish projects.",
+        "Use reputation and showcases to surface great work."
+      ],
+      "primaryLabel": "Enter the platform",
+      "secondaryLabel": "Close"
+    },
+    "wallet": {
+      "eyebrow": "Wallet preview",
+      "title": "Secure credentials with the same care as the code they unlock",
+      "description": "Kautilya Wallet is framed as the trusted home for API keys, secrets, and security-sensitive artifacts with clear auditability and fast revocation.",
+      "bullets": [
+        "Store credentials in encrypted form.",
+        "Protect key access with two-step verification.",
+        "Rotate or revoke access without friction."
+      ],
+      "primaryLabel": "Enter the platform",
+      "secondaryLabel": "Close"
+    }
+  }
+}

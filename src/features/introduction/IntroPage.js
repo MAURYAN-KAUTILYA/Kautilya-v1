@@ -1,11 +1,9 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useReducedMotion } from "framer-motion";
-import { ArrowRight } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import KautilyaLogo from "@/components/KautilyaLogo";
 import { supabase } from "@/lib/supabaseClient";
-import IntroShaderLines from "./IntroShaderLines";
+import { Doc0HeroSection, Doc1WhatIsSection, Doc2ModelsSection, Doc3IdeCliSection, Doc4DocsSection, Doc5CommunitySection, Doc6WalletSection, LandingModal, getFeatureModalContent, getTribunalModalContent, landingContent, } from "./IntroLandingSections";
 import "./intro-cinematic.css";
 const SYMBOL_STAGE_MS = 1050;
 const REVEAL_STAGE_MS = 2580;
@@ -14,16 +12,33 @@ export default function IntroPage() {
     const prefersReducedMotion = useReducedMotion() ?? false;
     const [phase, setPhase] = useState(prefersReducedMotion ? "reveal" : "symbol");
     const [sessionState, setSessionState] = useState("checking");
+    const [activeModal, setActiveModal] = useState(null);
+    const originalOverflowRef = useRef({
+        html: "",
+        body: "",
+    });
     useEffect(() => {
-        const previousHtmlOverflow = document.documentElement.style.overflow;
-        const previousBodyOverflow = document.body.style.overflow;
-        document.documentElement.style.overflow = "hidden";
-        document.body.style.overflow = "hidden";
+        window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+    }, []);
+    useEffect(() => {
+        originalOverflowRef.current = {
+            html: document.documentElement.style.overflow,
+            body: document.body.style.overflow,
+        };
         return () => {
-            document.documentElement.style.overflow = previousHtmlOverflow;
-            document.body.style.overflow = previousBodyOverflow;
+            document.documentElement.style.overflow = originalOverflowRef.current.html;
+            document.body.style.overflow = originalOverflowRef.current.body;
         };
     }, []);
+    useEffect(() => {
+        if (phase !== "reveal") {
+            document.documentElement.style.overflow = "hidden";
+            document.body.style.overflow = "hidden";
+            return;
+        }
+        document.documentElement.style.overflow = originalOverflowRef.current.html;
+        document.body.style.overflow = originalOverflowRef.current.body;
+    }, [phase]);
     useEffect(() => {
         if (prefersReducedMotion) {
             setPhase("reveal");
@@ -53,8 +68,52 @@ export default function IntroPage() {
             subscription.unsubscribe();
         };
     }, []);
-    const handleGetStarted = () => {
+    useEffect(() => {
+        const previousTitle = document.title;
+        const existingMeta = document.querySelector('meta[name="description"]');
+        const previousDescription = existingMeta?.getAttribute("content") ?? "";
+        let meta = existingMeta;
+        if (!meta) {
+            meta = document.createElement("meta");
+            meta.setAttribute("name", "description");
+            document.head.appendChild(meta);
+        }
+        document.title = landingContent.seo.title;
+        meta.setAttribute("content", landingContent.seo.description);
+        return () => {
+            document.title = previousTitle;
+            if (existingMeta) {
+                existingMeta.setAttribute("content", previousDescription);
+            }
+            else {
+                meta?.remove();
+            }
+        };
+    }, []);
+    const handleEntryAction = () => {
         navigate(sessionState === "member" ? "/dashboard" : "/login");
     };
-    return (_jsxs("div", { className: `intro-cinematic intro-cinematic--${phase}`, children: [_jsxs("div", { className: "intro-cinematic__stage", "aria-hidden": phase === "reveal", children: [_jsxs("div", { className: "intro-cinematic__zoom-track", "aria-hidden": "true", children: [_jsx("span", { className: "intro-cinematic__zoom-line-glow" }), _jsx("span", { className: "intro-cinematic__zoom-line-core" })] }), _jsx("div", { className: "intro-cinematic__mark-shell", children: _jsx(KautilyaLogo, { className: "intro-cinematic__mark", size: 260 }) })] }), _jsxs("div", { className: "intro-cinematic__reveal", "aria-hidden": phase === "symbol", children: [phase !== "symbol" ? _jsx(IntroShaderLines, { className: "intro-cinematic__shader" }) : null, _jsxs("button", { className: "intro-cinematic__corner-cta", disabled: sessionState === "checking", onClick: handleGetStarted, type: "button", children: [_jsx("span", { children: "Get started" }), _jsx(ArrowRight, { size: 18, strokeWidth: 2.2 })] }), _jsx("div", { className: "intro-cinematic__content-shell", children: _jsxs("h1", { className: "intro-cinematic__title", children: [_jsx("span", { className: "intro-cinematic__title-brand", children: "KAUTILYA" }), _jsx("span", { className: "intro-cinematic__title-code", children: "CODE" })] }) })] })] }));
+    const handleOpenTribunal = () => {
+        setActiveModal("tribunal");
+    };
+    const handleOpenFeatureModal = (key) => {
+        setActiveModal(key);
+    };
+    const handleCloseModal = () => {
+        setActiveModal(null);
+    };
+    const handleModalPrimaryAction = () => {
+        handleCloseModal();
+        handleEntryAction();
+    };
+    const modalContent = useMemo(() => {
+        if (activeModal === "tribunal") {
+            return getTribunalModalContent();
+        }
+        if (activeModal) {
+            return getFeatureModalContent(activeModal);
+        }
+        return null;
+    }, [activeModal]);
+    return (_jsxs("main", { className: "intro-landing-page", children: [_jsx(Doc0HeroSection, { phase: phase, sessionState: sessionState, onEntryAction: handleEntryAction }), _jsxs("div", { className: "intro-landing-main", children: [_jsx(Doc1WhatIsSection, { onEntryAction: handleEntryAction, sessionState: sessionState }), _jsx(Doc2ModelsSection, { onOpenTribunal: handleOpenTribunal }), _jsx(Doc3IdeCliSection, {}), _jsx(Doc4DocsSection, { modalKey: "docs", onEntryAction: handleEntryAction, onOpenFeatureModal: handleOpenFeatureModal, section: landingContent.doc4, sessionState: sessionState }), _jsx(Doc5CommunitySection, { modalKey: "community", onEntryAction: handleEntryAction, onOpenFeatureModal: handleOpenFeatureModal, section: landingContent.doc5, sessionState: sessionState }), _jsx(Doc6WalletSection, { modalKey: "wallet", onEntryAction: handleEntryAction, onOpenFeatureModal: handleOpenFeatureModal, section: landingContent.doc6, sessionState: sessionState })] }), _jsx(LandingModal, { content: modalContent, modalType: activeModal, onClose: handleCloseModal, onPrimaryAction: activeModal && activeModal !== "tribunal" ? handleModalPrimaryAction : null })] }));
 }
