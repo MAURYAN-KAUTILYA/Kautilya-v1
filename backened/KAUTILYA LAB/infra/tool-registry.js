@@ -4,6 +4,7 @@ import { randomUUID } from 'crypto';
 import { runRuntime, stopRuntimeCommand } from './runtime.js';
 import { writeUpstashJson, readUpstashJson, deleteUpstashKey } from './upstash-state.js';
 import { inspectManifestRisk, inspectCommandRisk } from './socket-risk.js';
+import { classifyCommand } from './cli-policy.js';
 
 const PATCH_TTL_SECONDS = 60 * 60 * 4;
 const DANGEROUS_COMMAND_RE = /\b(rm\s+-rf|del\s+\/s|format\s+[a-z]:|mkfs|shutdown|reboot|restart|git\s+reset\s+--hard|git\s+checkout\s+--)\b/i;
@@ -534,6 +535,25 @@ export function createToolRegistry({
         const runtimeCwd = resolveRuntimeCwd(input.cwd);
         if (!runtimeCwd) throw new Error('Invalid working directory');
         const commandId = randomUUID();
+        const commandPolicy = context?.policyScope === 'agent'
+          ? classifyCommand({
+            command,
+            approvalMode: context?.cliPolicy?.approvalMode,
+            allowedCommandClasses: context?.cliPolicy?.allowedCommandClasses,
+          })
+          : null;
+        if (commandPolicy?.class === 'always_blocked') {
+          const err = new Error('Command blocked by policy');
+          err.code = 'CLI_BLOCKED';
+          err.policy = commandPolicy;
+          throw err;
+        }
+        if (commandPolicy?.class === 'approval_required' && !context?.approvalOverride) {
+          const err = new Error('Command requires approval');
+          err.code = 'CLI_APPROVAL_REQUIRED';
+          err.policy = commandPolicy;
+          throw err;
+        }
         const commandRisk = inspectCommandRisk(command);
         const result = await runRuntime({
           command,
@@ -545,6 +565,7 @@ export function createToolRegistry({
         return {
           ...result,
           commandRisk,
+          commandPolicy,
         };
       }
 
@@ -553,6 +574,25 @@ export function createToolRegistry({
         if (!command) throw new Error('command required');
         const runtimeCwd = resolveRuntimeCwd(input.cwd);
         if (!runtimeCwd) throw new Error('Invalid working directory');
+        const commandPolicy = context?.policyScope === 'agent'
+          ? classifyCommand({
+            command,
+            approvalMode: context?.cliPolicy?.approvalMode,
+            allowedCommandClasses: context?.cliPolicy?.allowedCommandClasses,
+          })
+          : null;
+        if (commandPolicy?.class === 'always_blocked') {
+          const err = new Error('Command blocked by policy');
+          err.code = 'CLI_BLOCKED';
+          err.policy = commandPolicy;
+          throw err;
+        }
+        if (commandPolicy?.class === 'approval_required' && !context?.approvalOverride) {
+          const err = new Error('Command requires approval');
+          err.code = 'CLI_APPROVAL_REQUIRED';
+          err.policy = commandPolicy;
+          throw err;
+        }
         return {
           streamable: true,
           transport: {
@@ -565,6 +605,7 @@ export function createToolRegistry({
             },
           },
           commandRisk: inspectCommandRisk(command),
+          commandPolicy,
         };
       }
 

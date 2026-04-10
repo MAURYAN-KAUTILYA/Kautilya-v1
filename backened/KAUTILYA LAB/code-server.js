@@ -29,6 +29,7 @@ import { getMemoryStats, logDurgaIncident } from './pipeline/memory.js';
 import { consultKing, finalizeKingPlan } from './pipeline/king.js';
 import { runWebResearchAgent } from './pipeline/web-research-agent.js';
 import { runDesignInspirationAgent } from './pipeline/design-inspiration-agent.js';
+import { runCliAgent } from './pipeline/cli-agent.js';
 import {
   buildCommandDirectiveBlock,
   buildIntentPromptPrefix,
@@ -377,7 +378,31 @@ function buildProfileContextBlock(profile) {
     `- tone_formality: ${profile.toneFormality || 'balanced'}`,
     `- explanation_depth: ${profile.explanationDepth || 'balanced'}`,
     `- autonomy_preference: ${profile.autonomyPreference || 'balanced'}`,
+    `- agent_execution_mode: ${profile.agentExecutionMode || 'cli_first'}`,
+    `- cli_approval_mode: ${profile.cliApprovalMode || 'balanced'}`,
+    `- runtime_target: ${profile.runtimeTarget || 'local'}`,
+    `- command_budget: ${Number.isFinite(Number(profile.commandBudget)) ? Number(profile.commandBudget) : 8}`,
   ].join('\n');
+}
+
+function resolveCliProfile(profile = {}) {
+  return {
+    agentExecutionMode: profile.agentExecutionMode || 'cli_first',
+    cliApprovalMode: profile.cliApprovalMode || 'balanced',
+    runtimeTarget: profile.runtimeTarget || 'local',
+    commandBudget: Number.isFinite(Number(profile.commandBudget)) ? Number(profile.commandBudget) : 8,
+    allowedCommandClasses: Array.isArray(profile.allowedCommandClasses) ? profile.allowedCommandClasses : [],
+  };
+}
+
+function shouldUseCliAgent({ cliProfile, medium, commandDirectives }) {
+  if (!cliProfile || cliProfile.agentExecutionMode !== 'cli_first') return false;
+  const mode = String(medium || '').toLowerCase();
+  if (mode === 'build') return true;
+  if (mode === 'plan' || mode === 'ask') return true;
+  if (commandDirectives?.intent === 'analyse' || commandDirectives?.intent === 'solo') return true;
+  if (commandDirectives?.policies?.debug) return true;
+  return false;
 }
 
 const REPO_QUERY_STOP_WORDS = new Set([
@@ -753,6 +778,37 @@ function pauseForAgentApproval({ send, state, request }) {
   return jobId;
 }
 
+function buildCliJobLabel(approval = {}) {
+  const tool = approval?.action?.tool || 'command';
+  const reason = approval?.policy?.reason ? ` (${approval.policy.reason})` : '';
+  return `Awaiting CLI approval for ${tool}${reason}`;
+}
+
+function pauseForCliApproval({ send, state, approval }) {
+  const jobId = `job_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+  const job = {
+    id: jobId,
+    kind: 'cli_permission',
+    status: 'awaiting_cli_permission',
+    stage: 0,
+    label: buildCliJobLabel(approval),
+    result: null,
+    error: null,
+    state,
+  };
+  jobs.set(jobId, job);
+  void storeTaskSnapshot(job);
+  send({
+    type: 'cli_approval_required',
+    jobId,
+    action: approval?.action || null,
+    policy: approval?.policy || null,
+    status: 'awaiting_approval',
+    message: 'CLI command approval required.',
+  });
+  return jobId;
+}
+
 async function continuePipelineExecution({ state, send, res }) {
   const {
     message,
@@ -776,6 +832,32 @@ async function continuePipelineExecution({ state, send, res }) {
       workspaceContext,
     }),
     profile: sessionProfile || null,
+  };
+  const cliProfile = resolveCliProfile(sessionProfile || {});
+  const cliPolicy = {
+    approvalMode: cliProfile.cliApprovalMode,
+    allowedCommandClasses: cliProfile.allowedCommandClasses,
+    runtimeTarget: cliProfile.runtimeTarget,
+  };
+  const cliToolContexts = {
+    read: {
+      ...toolContext,
+      permissionGrant: buildToolPermissionGrant({ read: true, source: 'cli_agent_read' }),
+      policyScope: 'agent',
+      cliPolicy,
+    },
+    exec: {
+      ...toolContext,
+      permissionGrant: buildToolPermissionGrant({ exec: true, riskyExec: false, source: 'cli_agent_exec' }),
+      policyScope: 'agent',
+      cliPolicy,
+    },
+    write: {
+      ...toolContext,
+      permissionGrant: buildToolPermissionGrant({ write: true, source: 'cli_agent_write' }),
+      policyScope: 'agent',
+      cliPolicy,
+    },
   };
   const indexedWorkspaceFiles =
     String(medium).toLowerCase() === 'build'
@@ -827,6 +909,46 @@ async function continuePipelineExecution({ state, send, res }) {
     finalMessage = `WORK BRIEF FROM KING:\n${effectiveKingPlan.workBrief}\n\n` +
       (agentContextBlock ? `SPECIALIST AGENT OUTPUTS:\n${agentContextBlock}\n\n` : '') +
       `ORIGINAL REQUEST: ${message}`;
+  }
+
+  if (shouldUseCliAgent({ cliProfile, medium, commandDirectives })) {
+    send({ type: 'stage', stage: 0.6, label: 'CLI agent loop...' });
+    const cliResult = await runCliAgent({
+      message: finalMessage,
+      variant,
+      section,
+      medium,
+      userModel,
+      sessionKey: sessionId ? getSessionKey(sessionId) : null,
+      toolRegistry,
+      toolContexts: cliToolContexts,
+      cliProfile,
+      commandDirectives,
+      send,
+      referer: OPENROUTER_REFERER,
+      loopState: state.cliLoop || null,
+    });
+    state.cliLoop = null;
+    if (cliResult?.status === 'awaiting_approval' && cliResult?.pendingApproval) {
+      state.cliLoop = {
+        ...(cliResult.loopState || {}),
+        pendingApproval: cliResult.pendingApproval,
+      };
+      pauseForCliApproval({
+        send,
+        state,
+        approval: cliResult.pendingApproval,
+      });
+      res.end();
+      return;
+    }
+    if (sessionId && cliResult?.summary) {
+      addMessage(sessionId, 'assistant', cliResult.summary);
+    }
+    if (cliResult?.summary) send({ type: 'token', text: cliResult.summary });
+    send({ type: 'done', score: 8, tier: 4, language: 'mixed', variant, section });
+    res.end();
+    return;
   }
 
   let files = [];
@@ -1296,6 +1418,7 @@ app.post('/api/code', rateLimit, async (req, res) => {
       kingResult: null,
       agentOutputs: {},
       pendingApprovals: [],
+      cliLoop: null,
     };
 
     if (useKing) {
@@ -1926,6 +2049,46 @@ app.post('/api/code/jobs/:id/agent-decision', async (req, res) => {
   } catch (err) {
     console.error(`Agent approval resume error: ${err.message}`);
     send({ type: 'error', message: err.message || 'Failed to resume pipeline.' });
+    res.end();
+  }
+});
+
+app.post('/api/code/jobs/:id/cli-decision', async (req, res) => {
+  const job = jobs.get(req.params.id);
+  if (!job || job.kind !== 'cli_permission' || job.status !== 'awaiting_cli_permission') {
+    return res.status(404).json({ error: 'Paused CLI approval job not found.' });
+  }
+
+  const { decision } = req.body || {};
+  if (decision !== 'allow' && decision !== 'deny') {
+    return res.status(400).json({ error: 'decision must be allow or deny' });
+  }
+
+  const state = job.state;
+  const approval = state?.cliLoop?.pendingApproval;
+  if (!approval?.action) {
+    return res.status(400).json({ error: 'No pending CLI approval found for this job.' });
+  }
+
+  sseHeaders(res);
+  const send = mkSend(res);
+
+  try {
+    state.cliLoop = {
+      ...(state.cliLoop || {}),
+      pendingResolution: {
+        decision,
+        action: approval.action,
+        policy: approval.policy || null,
+      },
+    };
+
+    jobs.delete(job.id);
+    void removeTaskSnapshot(job.id);
+    await continuePipelineExecution({ state, send, res });
+  } catch (err) {
+    console.error(`CLI approval resume error: ${err.message}`);
+    send({ type: 'error', message: err.message || 'Failed to resume CLI pipeline.' });
     res.end();
   }
 });

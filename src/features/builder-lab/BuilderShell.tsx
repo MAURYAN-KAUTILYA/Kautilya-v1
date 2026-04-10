@@ -230,6 +230,14 @@ interface ApiKeyInfo {
   tier?: string;
 }
 
+interface CliProfile {
+  agentExecutionMode: "cli_first" | "direct_model";
+  cliApprovalMode: "safe" | "balanced" | "high";
+  runtimeTarget: "local" | "sandbox" | "dual";
+  commandBudget: number;
+  allowedCommandClasses: string[];
+}
+
 interface ActiveFileState {
   kind: "text" | "image" | "binary";
   url?: string;
@@ -238,10 +246,23 @@ interface ActiveFileState {
 
 interface ConsoleLine {
   id: number;
-  source: "runtime" | "preview" | "system";
+  source: "runtime" | "preview" | "system" | "agent";
   level: "log" | "info" | "warn" | "error";
   text: string;
   timestamp: number;
+}
+
+interface CliApprovalRequest {
+  jobId: string;
+  action?: {
+    tool?: string;
+    input?: Record<string, unknown>;
+    reason?: string;
+  } | null;
+  policy?: {
+    class?: string;
+    reason?: string;
+  } | null;
 }
 
 interface SketchNoteAttachment {
@@ -296,7 +317,7 @@ type ParallelAgentPreferences = Record<AgentType, boolean>;
 type ParallelAgentStateMap = Record<AgentType, AgentWorkflowStatus>;
 
 type RuntimeMode = "auto" | "sandbox" | "local";
-type WorkspaceTab = "code" | "terminal";
+type WorkspaceTab = "code" | "terminal" | "agent";
 type PreviewTab = "preview" | "console";
 type PanelMode = "editor" | "preview";
 type WorkspaceSource = "project" | "local";
@@ -400,9 +421,9 @@ function deriveWorkingDirectory(filePath: string) {
 }
 
 function readStoredRuntimeMode() {
-  if (typeof window === "undefined") return "auto" as RuntimeMode;
+  if (typeof window === "undefined") return "local" as RuntimeMode;
   const stored = window.localStorage.getItem(TERMINAL_RUNTIME_KEY);
-  return stored === "sandbox" || stored === "local" ? stored : "auto";
+  return stored === "sandbox" || stored === "local" ? stored : "local";
 }
 
 export function LegacyTerminal({
@@ -1524,6 +1545,127 @@ function AgentWorkflowRail({
   );
 }
 
+function AgentActivityPanel({
+  entries,
+  pendingApproval,
+  onDecision,
+  onClear,
+}: {
+  entries: ConsoleLine[];
+  pendingApproval: CliApprovalRequest | null;
+  onDecision: (jobId: string, decision: "allow" | "deny") => void;
+  onClear: () => void;
+}) {
+  const labelForAction = pendingApproval?.action?.tool || "command";
+
+  return (
+    <div
+      style={{
+        flex: 1,
+        minHeight: 0,
+        border: "1px solid var(--builder-border)",
+        borderRadius: 22,
+        background: "var(--builder-glass)",
+        boxShadow: "var(--shadow-md)",
+        backdropFilter: "blur(24px) saturate(160%)",
+        WebkitBackdropFilter: "blur(24px) saturate(160%)",
+        display: "flex",
+        flexDirection: "column",
+        overflow: "hidden",
+      }}
+    >
+      <div
+        style={{
+          padding: "12px 14px",
+          borderBottom: "1px solid var(--builder-border)",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 12,
+        }}
+      >
+        <div>
+          <div style={{ fontFamily: "'SF Mono','JetBrains Mono',monospace", fontSize: 10, color: "var(--builder-muted)", letterSpacing: "0.08em" }}>
+            AGENT ACTIVITY
+          </div>
+          <div style={{ marginTop: 4, fontSize: 12, color: "var(--builder-muted-strong)" }}>
+            Tool actions, summaries, and approval gates stay separate from the user terminal.
+          </div>
+        </div>
+        <button className="ghost-btn" onClick={onClear}>
+          Clear
+        </button>
+      </div>
+
+      {pendingApproval ? (
+        <div
+          style={{
+            margin: 12,
+            padding: 12,
+            borderRadius: 16,
+            border: "1px solid rgba(251,191,36,0.32)",
+            background: "rgba(251,191,36,0.08)",
+            display: "grid",
+            gap: 10,
+          }}
+        >
+          <div style={{ fontFamily: "'SF Mono','JetBrains Mono',monospace", fontSize: 9, color: "#FBBF24", letterSpacing: "0.08em" }}>
+            APPROVAL REQUIRED
+          </div>
+          <div style={{ fontSize: 13, color: "var(--text-primary)", lineHeight: 1.55 }}>
+            {labelForAction} is gated by backend policy.
+          </div>
+          {pendingApproval.action?.reason ? (
+            <div style={{ fontSize: 12, color: "var(--builder-muted-strong)", lineHeight: 1.55 }}>
+              {pendingApproval.action.reason}
+            </div>
+          ) : null}
+          <div style={{ display: "flex", gap: 8 }}>
+            <button className="ghost-btn" onClick={() => onDecision(pendingApproval.jobId, "allow")}>
+              Allow
+            </button>
+            <button className="ghost-btn" onClick={() => onDecision(pendingApproval.jobId, "deny")}>
+              Deny
+            </button>
+          </div>
+        </div>
+      ) : null}
+
+      <div style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: 12, display: "flex", flexDirection: "column", gap: 8 }}>
+        {entries.length === 0 ? (
+          <div style={{ fontSize: 13, color: "var(--builder-muted-strong)", lineHeight: 1.6 }}>
+            Agent activity is clear.
+          </div>
+        ) : (
+          entries.map((entry) => (
+            <div
+              key={entry.id}
+              style={{
+                border: "1px solid var(--builder-border)",
+                borderRadius: 16,
+                padding: "10px 12px",
+                background: "var(--bg-elevated)",
+              }}
+            >
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginBottom: 6 }}>
+                <span style={{ fontFamily: "'SF Mono','JetBrains Mono',monospace", fontSize: 9, color: "var(--builder-muted)", letterSpacing: "0.08em" }}>
+                  {entry.level.toUpperCase()}
+                </span>
+                <span style={{ fontFamily: "'SF Mono','JetBrains Mono',monospace", fontSize: 9, color: "var(--builder-muted)", letterSpacing: "0.04em" }}>
+                  {new Date(entry.timestamp).toLocaleTimeString()}
+                </span>
+              </div>
+              <div style={{ fontSize: 12.5, color: "var(--text-primary)", lineHeight: 1.6, whiteSpace: "pre-wrap" }}>
+                {entry.text}
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+    </div>
+  );
+}
+
 const monacoLang = (ext: string): string =>
   (
     {
@@ -1591,6 +1733,13 @@ export default function BuilderShell() {
   const [workspaceTab, setWorkspaceTab] = useState<WorkspaceTab>("code");
   const [previewTab, setPreviewTab] = useState<PreviewTab>("preview");
   const [previewUrl, setPreviewUrl] = useState(() => (typeof window === "undefined" ? "" : window.localStorage.getItem("kautilya_preview_url") ?? ""));
+  const [cliProfile, setCliProfile] = useState<CliProfile>({
+    agentExecutionMode: "cli_first",
+    cliApprovalMode: "balanced",
+    runtimeTarget: "local",
+    commandBudget: 8,
+    allowedCommandClasses: ["always_auto", "balanced_auto", "approval_required"],
+  });
   const [workspaceSource, setWorkspaceSource] = useState<WorkspaceSource>("project");
   const [workspaceLabel, setWorkspaceLabel] = useState("Project Workspace");
   const [localReadOnly, setLocalReadOnly] = useState(false);
@@ -1642,8 +1791,18 @@ export default function BuilderShell() {
       timestamp: Date.now(),
     },
   ]);
+  const [agentConsoleEntries, setAgentConsoleEntries] = useState<ConsoleLine[]>([
+    {
+      id: 1,
+      source: "agent",
+      level: "info",
+      text: "CLI agent activity will appear here.",
+      timestamp: Date.now(),
+    },
+  ]);
+  const [cliPendingApproval, setCliPendingApproval] = useState<CliApprovalRequest | null>(null);
   const currentDiff = pendingDiffs[0] ?? null;
-  const consoleEntryIdRef = useRef(1);
+  const consoleEntryIdRef = useRef(2);
   const sendRequestLockRef = useRef(false);
   const filePickerRef = useRef<HTMLInputElement>(null);
   const folderPickerRef = useRef<HTMLInputElement>(null);
@@ -1675,14 +1834,16 @@ export default function BuilderShell() {
     const id = consoleEntryIdRef.current;
     consoleEntryIdRef.current += 1;
     const timestamp = Date.now();
-    setConsoleEntries((prev) => [
-      ...prev,
-      {
-        id,
-        timestamp,
-        ...entry,
-      },
-    ].slice(-500));
+    const nextEntry = {
+      id,
+      timestamp,
+      ...entry,
+    };
+    if (entry.source === "agent") {
+      setAgentConsoleEntries((prev) => [...prev, nextEntry].slice(-500));
+      return;
+    }
+    setConsoleEntries((prev) => [...prev, nextEntry].slice(-500));
   };
 
   const clearDragExpandTimeout = () => {
@@ -1996,6 +2157,49 @@ export default function BuilderShell() {
     window.localStorage.setItem("kautilya_preview_url", previewUrl);
   }, [previewUrl]);
 
+  useEffect(() => {
+    if (!sessionId) return;
+    const loadProfile = async () => {
+      try {
+        const res = await fetch(`/api/session/profile?sessionId=${encodeURIComponent(sessionId)}`);
+        const payload = await res.json().catch(() => ({}));
+        const profile = payload?.profile || {};
+        setCliProfile({
+          agentExecutionMode: profile.agentExecutionMode || "cli_first",
+          cliApprovalMode: profile.cliApprovalMode || "balanced",
+          runtimeTarget: profile.runtimeTarget || "local",
+          commandBudget: Number.isFinite(Number(profile.commandBudget)) ? Number(profile.commandBudget) : 8,
+          allowedCommandClasses: Array.isArray(profile.allowedCommandClasses) && profile.allowedCommandClasses.length > 0
+            ? profile.allowedCommandClasses
+            : ["always_auto", "balanced_auto", "approval_required"],
+        });
+      } catch {
+        // keep defaults on failure
+      }
+    };
+    void loadProfile();
+  }, [sessionId]);
+
+  const updateCliProfile = async (patch: Partial<CliProfile>) => {
+    const nextProfile = {
+      ...cliProfile,
+      ...patch,
+    };
+    setCliProfile(nextProfile);
+    try {
+      await fetch("/api/session/profile", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          sessionId,
+          profile: nextProfile,
+        }),
+      });
+    } catch {
+      addSystemMessage("Failed to persist CLI defaults for this session.", "error");
+    }
+  };
+
 
   const buildWorkspaceToolContext = () => {
     const openFiles = openTabs
@@ -2258,6 +2462,54 @@ export default function BuilderShell() {
   const handleSseEvent = (data: any, assistantId: string) => {
     if (!data || typeof data !== "object") return;
     const eventAgentType = data.agentType as AgentType | undefined;
+    if (data.type === "cli_plan") {
+      const plan = Array.isArray(data.plan) ? data.plan : [];
+      if (plan.length > 0) {
+        addSystemMessage(`CLI plan:\n${plan.map((step: string, idx: number) => `${idx + 1}. ${step}`).join("\n")}`, "done");
+        appendConsoleEntry({ source: "agent", level: "info", text: `CLI plan:\n${plan.join("\n")}` });
+      }
+      setCliPendingApproval(null);
+      return;
+    }
+    if (data.type === "cli_action") {
+      const action = data.action || {};
+      const tool = action.tool || "tool";
+      const reason = action.reason ? ` — ${action.reason}` : "";
+      appendConsoleEntry({ source: "agent", level: "info", text: `Action: ${tool}${reason}` });
+      return;
+    }
+    if (data.type === "cli_result") {
+      const summary = data.summary || "Result received.";
+      appendConsoleEntry({ source: "agent", level: "info", text: `Result: ${summary}` });
+       setCliPendingApproval(null);
+      return;
+    }
+    if (data.type === "cli_approval_required") {
+      addSystemMessage("CLI command approval required.", "running");
+      appendConsoleEntry({ source: "agent", level: "warn", text: "CLI approval required for command execution." });
+      setCliPendingApproval({
+        jobId: data.jobId,
+        action: data.action || null,
+        policy: data.policy || null,
+      });
+      setPanelMode("editor");
+      setWorkspaceTab("agent");
+      setStatus("Awaiting approval");
+      updateMessage(assistantId, { status: "running" });
+      return;
+    }
+    if (data.type === "cli_blocked") {
+      const reason = data.reason || data.policy?.reason || "blocked";
+      appendConsoleEntry({ source: "agent", level: "error", text: `CLI blocked: ${reason}` });
+      addSystemMessage(`CLI blocked: ${reason}`, "error");
+      setCliPendingApproval(null);
+      return;
+    }
+    if (data.type === "cli_budget") {
+      const remaining = typeof data.remaining === "number" ? data.remaining : "";
+      appendConsoleEntry({ source: "agent", level: "info", text: `CLI budget remaining: ${remaining}` });
+      return;
+    }
     if (data.type === "stage") {
       setStatus(data.label || "Running...");
       updateMessage(assistantId, { status: "running" });
@@ -2542,12 +2794,14 @@ export default function BuilderShell() {
     if (data.type === "error") {
       updateMessage(assistantId, { status: "error" });
       addSystemMessage(data.message || "Pipeline error", "error");
+      setCliPendingApproval(null);
       setStatus("Error");
       setActiveAssistantId((prev) => (prev === assistantId ? null : prev));
       return;
     }
     if (data.type === "done") {
       updateMessage(assistantId, { status: "done" });
+      setCliPendingApproval(null);
       setStatus("Ready");
       setActiveAssistantId((prev) => (prev === assistantId ? null : prev));
     }
@@ -2702,6 +2956,15 @@ export default function BuilderShell() {
     await consumeSseResponse(res, assistantId);
   };
 
+  const resumeCliJob = async (jobId: string, decision: "allow" | "deny", assistantId: string) => {
+    const res = await fetch(`/api/code/jobs/${jobId}/cli-decision`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ decision }),
+    });
+    await consumeSseResponse(res, assistantId);
+  };
+
   const handleSend = async () => {
     let text = input.trim();
     if ((!text && draftCommands.length === 0) || sending || sendRequestLockRef.current) return;
@@ -2761,6 +3024,7 @@ export default function BuilderShell() {
         webResearch: effectiveParallelAgents.webResearch ? "requested" : "idle",
         designInspiration: effectiveParallelAgents.designInspiration ? "requested" : "idle",
       });
+      setCliPendingApproval(null);
       setAgentWorkflows([]);
       setWorkflowRailOpen(false);
       setActiveAssistantId(assistantId);
@@ -2847,6 +3111,22 @@ export default function BuilderShell() {
       await resumeAgentJob(jobId, decision, assistantId);
     } catch (err: any) {
       addSystemMessage(err?.message || "Failed to resume the King pipeline.", "error");
+      setStatus("Error");
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const handleCliDecision = async (jobId: string, decision: "allow" | "deny") => {
+    const assistantId = activeAssistantId ?? [...messages].reverse().find((msg) => msg.role === "assistant" && msg.status !== "done" && msg.status !== "error")?.id;
+    if (!assistantId) return;
+    setSending(true);
+    setStatus(decision === "allow" ? "Resuming CLI action..." : "Skipping CLI action...");
+    try {
+      setCliPendingApproval(null);
+      await resumeCliJob(jobId, decision, assistantId);
+    } catch (err: any) {
+      addSystemMessage(err?.message || "Failed to resume the CLI loop.", "error");
       setStatus("Error");
     } finally {
       setSending(false);
@@ -3240,6 +3520,11 @@ export default function BuilderShell() {
     setConsoleEntries([]);
   };
 
+  const handleClearAgentActivity = () => {
+    setAgentConsoleEntries([]);
+    setCliPendingApproval(null);
+  };
+
   const canCreateExplorerItem = workspaceSource === "project" || (workspaceSource === "local" && !localReadOnly && !!localRootDirRef.current);
   const canRenameExplorerItem = canCreateExplorerItem;
   const canDeleteExplorerItem = canCreateExplorerItem;
@@ -3488,6 +3773,8 @@ export default function BuilderShell() {
             onAddDraftCommand={addDraftCommand}
             onRemoveDraftCommand={removeDraftCommand}
             onClose={() => setChatOpen(false)}
+            cliProfile={cliProfile}
+            onCliProfileChange={updateCliProfile}
           />
         ) : null}
         <div className="builder-main">
@@ -3536,6 +3823,7 @@ export default function BuilderShell() {
                 <div style={{ display: "flex", alignItems: "center", padding: 2, borderRadius: 999, border: "1px solid var(--builder-border)", background: "var(--builder-glass)" }}>
                   <button onClick={() => setWorkspaceTab("code")} style={{ background: workspaceTab === "code" ? "var(--accent-soft)" : "transparent", border: "none", color: workspaceTab === "code" ? "var(--accent-strong)" : "var(--builder-muted)", padding: "6px 12px", borderRadius: 999, cursor: "pointer", fontFamily: "'SF Mono','JetBrains Mono',monospace", fontSize: 9, letterSpacing: "0.08em" }}>CODE</button>
                   <button onClick={() => setWorkspaceTab("terminal")} style={{ background: workspaceTab === "terminal" ? "var(--accent-soft)" : "transparent", border: "none", color: workspaceTab === "terminal" ? "var(--accent-strong)" : "var(--builder-muted)", padding: "6px 12px", borderRadius: 999, cursor: "pointer", fontFamily: "'SF Mono','JetBrains Mono',monospace", fontSize: 9, letterSpacing: "0.08em" }}>TERMINAL</button>
+                  <button onClick={() => setWorkspaceTab("agent")} style={{ background: workspaceTab === "agent" ? "var(--accent-soft)" : "transparent", border: "none", color: workspaceTab === "agent" ? "var(--accent-strong)" : "var(--builder-muted)", padding: "6px 12px", borderRadius: 999, cursor: "pointer", fontFamily: "'SF Mono','JetBrains Mono',monospace", fontSize: 9, letterSpacing: "0.08em" }}>AGENT</button>
                 </div>
               ) : (
                 <div style={{ display: "flex", alignItems: "center", padding: 2, borderRadius: 999, border: "1px solid var(--builder-border)", background: "var(--builder-glass)" }}>
@@ -3644,6 +3932,14 @@ export default function BuilderShell() {
                   sessionId={sessionId}
                   workspaceContext={buildWorkspaceToolContext()}
                   onConsoleEntry={appendConsoleEntry}
+                />
+              }
+              agentPanel={
+                <AgentActivityPanel
+                  entries={agentConsoleEntries}
+                  pendingApproval={cliPendingApproval}
+                  onDecision={handleCliDecision}
+                  onClear={handleClearAgentActivity}
                 />
               }
               consoleEntries={consoleEntries}

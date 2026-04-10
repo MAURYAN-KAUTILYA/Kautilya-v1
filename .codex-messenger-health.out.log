@@ -1,0 +1,13 @@
+  ✓ Knowledge Loaded: MasterInit=true KingMandate=true Scope=53363
+
+  ⚔  KAUTILYA CODE SERVER v2
+  Variant-aware | Concurrent tribunal | Semantic memory | Arbitration
+
+  Variants:
+    812            [Standard]  G→google/gemini-2.0-flash-001 | COD→qwen/qwen3-coder:free | REA→google/gemini-2.0-flash-001
+    812hybrid      [Hybrid]  G→google/gemini-2.0-flash-001 | COD→qwen/qwen3-coder:free | REA→google/gemini-2.5-flash-preview-05-20
+    812+           [Pro]  G→google/gemini-2.0-flash-001 | COD→anthropic/claude-sonnet-4-5 | REA→anthropic/claude-sonnet-4-5
+    812+hybrid     [Pro Hybrid]  G→google/gemini-2.0-flash-001 | COD→anthropic/claude-sonnet-4-5 | REA→anthropic/claude-sonnet-4-5
+
+  http://localhost:3002
+

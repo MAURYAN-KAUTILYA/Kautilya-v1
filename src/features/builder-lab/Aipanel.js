@@ -180,7 +180,7 @@ const IconBtn = ({ onClick, title, children }) => (_jsx("button", { onClick: onC
 /* ══════════════════════════════════════════════
    ██  AI PANEL COMPONENT  ██
    ══════════════════════════════════════════════ */
-export default function AIPanel({ variant, section, medium, input, onInputChange, onSend, status, sending, messages, fileStatus, creditStatus, applyMode, onApplyModeChange, apiKeyInfo, onSetApiKey: _onSetApiKey, onVariantChange, onSectionChange, onMediumChange, parallelAgents, parallelStatuses, onParallelAgentToggle, attachments, sketchNotesCount, onOpenSketchBoard, onAttachFiles, onAttachImages, onRemoveAttachment, draftCommands, commandErrors, commandWarnings, canSend, commandSheetOpen, onCommandSheetOpenChange, onAddDraftCommand, onRemoveDraftCommand, onClose: _onClose, }) {
+export default function AIPanel({ variant, section, medium, input, onInputChange, onSend, status, sending, messages, fileStatus, creditStatus, applyMode, onApplyModeChange, apiKeyInfo, onSetApiKey: _onSetApiKey, onVariantChange, onSectionChange, onMediumChange, parallelAgents, parallelStatuses, onParallelAgentToggle, attachments, sketchNotesCount, onOpenSketchBoard, onAttachFiles, onAttachImages, onRemoveAttachment, draftCommands, commandErrors, commandWarnings, canSend, commandSheetOpen, onCommandSheetOpenChange, onAddDraftCommand, onRemoveDraftCommand, onClose: _onClose, cliProfile, onCliProfileChange, }) {
     /* ─── State ─── */
     const [modelMenuOpen, setModelMenuOpen] = useState(false);
     const [moreMenuOpen, setMoreMenuOpen] = useState(false);
@@ -235,6 +235,9 @@ export default function AIPanel({ variant, section, medium, input, onInputChange
     const activeSpotlightId = (modelSpotlight ?? variant);
     const spotlightData = MODEL_SPOTLIGHTS[activeSpotlightId] ?? MODEL_SPOTLIGHTS["812"];
     const spotlightVariant = VARIANTS.find(v => v.id === activeSpotlightId) ?? selectedVariant;
+    const applyCliProfile = (patch) => {
+        void onCliProfileChange(patch);
+    };
     const parallelStatusLabel = (statusValue) => ({
         idle: "",
         requested: "requested",
@@ -295,7 +298,26 @@ export default function AIPanel({ variant, section, medium, input, onInputChange
                             letterSpacing: "0.12em",
                             fontWeight: 600,
                             textTransform: "uppercase",
-                        }, children: "Kautilya" }), _jsxs("div", { style: { display: "flex", alignItems: "center", gap: 2 }, children: [_jsx(IconBtn, { onClick: () => { }, title: "Settings", children: _jsx(ISettings, {}) }), _jsx(IconBtn, { onClick: () => { closeAll(); onCommandSheetOpenChange(true); }, title: "Slash Commands", children: _jsx(IEdit, {}) })] })] }), _jsx("div", { style: { flex: 1, overflowY: "auto", padding: "16px 14px" }, children: messages.length === 0 ? (_jsxs("div", { style: {
+                        }, children: "Kautilya" }), _jsxs("div", { style: { display: "flex", alignItems: "center", gap: 2 }, children: [_jsx(IconBtn, { onClick: () => { }, title: "Settings", children: _jsx(ISettings, {}) }), _jsx(IconBtn, { onClick: () => { closeAll(); onCommandSheetOpenChange(true); }, title: "Slash Commands", children: _jsx(IEdit, {}) })] })] }), _jsxs("div", { style: {
+                    padding: "8px 14px",
+                    borderBottom: `1px solid ${T.border}`,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: 8,
+                    fontFamily: T.mono,
+                    fontSize: 9.5,
+                    letterSpacing: "0.08em",
+                    color: T.textTer,
+                    textTransform: "uppercase",
+                }, children: [_jsxs("span", { children: ["CLI ", cliProfile.agentExecutionMode, " \u2022 ", cliProfile.cliApprovalMode, " \u2022 ", cliProfile.runtimeTarget] }), _jsxs("span", { children: ["Budget ", cliProfile.commandBudget] })] }), _jsxs("div", { style: {
+                    display: "grid",
+                    gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+                    gap: 8,
+                    padding: "10px 14px 12px",
+                    borderBottom: `1px solid ${T.border}`,
+                    background: "linear-gradient(180deg, rgba(var(--accent-rgb), 0.06) 0%, rgba(0,0,0,0) 100%)",
+                }, children: [_jsxs("label", { style: { display: "grid", gap: 6 }, children: [_jsx("span", { style: { fontFamily: T.mono, fontSize: 8.5, color: T.textTer, letterSpacing: "0.08em", textTransform: "uppercase" }, children: "Execution" }), _jsxs("select", { value: cliProfile.agentExecutionMode, onChange: (event) => applyCliProfile({ agentExecutionMode: event.target.value }), style: { background: T.bgElevated, border: `1px solid ${T.border}`, color: T.text, borderRadius: 10, padding: "8px 10px", fontSize: 12, fontFamily: T.mono }, children: [_jsx("option", { value: "cli_first", children: "CLI First" }), _jsx("option", { value: "direct_model", children: "Direct Model" })] })] }), _jsxs("label", { style: { display: "grid", gap: 6 }, children: [_jsx("span", { style: { fontFamily: T.mono, fontSize: 8.5, color: T.textTer, letterSpacing: "0.08em", textTransform: "uppercase" }, children: "Approval" }), _jsxs("select", { value: cliProfile.cliApprovalMode, onChange: (event) => applyCliProfile({ cliApprovalMode: event.target.value }), style: { background: T.bgElevated, border: `1px solid ${T.border}`, color: T.text, borderRadius: 10, padding: "8px 10px", fontSize: 12, fontFamily: T.mono }, children: [_jsx("option", { value: "safe", children: "Safe" }), _jsx("option", { value: "balanced", children: "Balanced" }), _jsx("option", { value: "high", children: "High" })] })] }), _jsxs("label", { style: { display: "grid", gap: 6 }, children: [_jsx("span", { style: { fontFamily: T.mono, fontSize: 8.5, color: T.textTer, letterSpacing: "0.08em", textTransform: "uppercase" }, children: "Runtime" }), _jsxs("select", { value: cliProfile.runtimeTarget, onChange: (event) => applyCliProfile({ runtimeTarget: event.target.value }), style: { background: T.bgElevated, border: `1px solid ${T.border}`, color: T.text, borderRadius: 10, padding: "8px 10px", fontSize: 12, fontFamily: T.mono }, children: [_jsx("option", { value: "local", children: "Local First" }), _jsx("option", { value: "sandbox", children: "Sandbox" }), _jsx("option", { value: "dual", children: "Dual" })] })] }), _jsxs("label", { style: { display: "grid", gap: 6 }, children: [_jsx("span", { style: { fontFamily: T.mono, fontSize: 8.5, color: T.textTer, letterSpacing: "0.08em", textTransform: "uppercase" }, children: "Command Budget" }), _jsxs("select", { value: String(cliProfile.commandBudget), onChange: (event) => applyCliProfile({ commandBudget: Math.max(1, Number(event.target.value) || 8) }), style: { background: T.bgElevated, border: `1px solid ${T.border}`, color: T.text, borderRadius: 10, padding: "8px 10px", fontSize: 12, fontFamily: T.mono }, children: [_jsx("option", { value: "4", children: "4 actions" }), _jsx("option", { value: "8", children: "8 actions" }), _jsx("option", { value: "12", children: "12 actions" }), _jsx("option", { value: "16", children: "16 actions" })] })] })] }), _jsx("div", { style: { flex: 1, overflowY: "auto", padding: "16px 14px" }, children: messages.length === 0 ? (_jsxs("div", { style: {
                         display: "flex",
                         flexDirection: "column",
                         alignItems: "center",

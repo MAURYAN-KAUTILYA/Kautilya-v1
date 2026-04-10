@@ -1,0 +1,50 @@
+{
+  "id": "cli-e2e",
+  "history": [
+    {
+      "role": "user",
+      "content": "In ask mode, identify where CLI session defaults are defined. Read only and summarize briefly.",
+      "ts": "2026-04-10T18:48:03.937Z"
+    },
+    {
+      "role": "user",
+      "content": "In ask mode, identify where CLI session defaults are defined. Read only and summarize briefly.",
+      "ts": "2026-04-10T18:49:14.262Z"
+    },
+    {
+      "role": "user",
+      "content": "In ask mode, identify where CLI session defaults are defined. Read only and summarize briefly.",
+      "ts": "2026-04-10T18:50:12.204Z"
+    }
+  ],
+  "summary": "",
+  "credits": {
+    "limit": 100000,
+    "used": 0
+  },
+  "key": null,
+  "persistentCommands": {
+    "debug": false,
+    "freeze": false,
+    "nofake": false
+  },
+  "lastAssistantArtifact": "",
+  "sketchBoard": null,
+  "profile": {
+    "domainBias": "frontend",
+    "toneFormality": "balanced",
+    "explanationDepth": "balanced",
+    "autonomyPreference": "balanced",
+    "agentExecutionMode": "cli_first",
+    "cliApprovalMode": "balanced",
+    "runtimeTarget": "local",
+    "commandBudget": 8,
+    "allowedCommandClasses": [
+      "always_auto",
+      "balanced_auto",
+      "approval_required"
+    ],
+    "updatedAt": "2026-04-10T18:50:12.167Z"
+  },
+  "updatedAt": "2026-04-10T18:50:12.205Z"
+}

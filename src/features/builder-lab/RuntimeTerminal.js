@@ -14,9 +14,9 @@ function deriveWorkingDirectory(filePath) {
 }
 function readStoredRuntimeMode() {
     if (typeof window === "undefined")
-        return "auto";
+        return "local";
     const stored = window.localStorage.getItem(TERMINAL_RUNTIME_KEY);
-    return stored === "sandbox" || stored === "local" ? stored : "auto";
+    return stored === "auto" || stored === "sandbox" || stored === "local" ? stored : "local";
 }
 function normalizeStreamText(text) {
     return String(text || "").replace(/\r?\n/g, "\r\n");

@@ -12,7 +12,7 @@ interface ActiveFileState {
 
 interface ConsoleLine {
   id: number;
-  source: "runtime" | "preview" | "system";
+  source: "runtime" | "preview" | "system" | "agent";
   level: "log" | "info" | "warn" | "error";
   text: string;
   timestamp: number;
@@ -44,10 +44,11 @@ interface EditorSectionProps {
   fileState: ActiveFileState;
   openTabsCount: number;
   panelMode: "editor" | "preview";
-  workspaceTab: "code" | "terminal";
+  workspaceTab: "code" | "terminal" | "agent";
   previewTab: "preview" | "console";
   previewUrl: string;
   terminalPanel: ReactNode;
+  agentPanel: ReactNode;
   consoleEntries: ConsoleLine[];
   onCodeChange: (value: string) => void;
   onPreviewTabChange: (tab: "preview" | "console") => void;
@@ -173,6 +174,7 @@ export default function EditorSection({
   previewTab,
   previewUrl,
   terminalPanel,
+  agentPanel,
   consoleEntries,
   onCodeChange,
   onPreviewTabChange,
@@ -201,6 +203,8 @@ export default function EditorSection({
   const workspaceBody =
     workspaceTab === "terminal" ? (
       terminalPanel
+    ) : workspaceTab === "agent" ? (
+      agentPanel
     ) : openTabsCount === 0 ? (
       <EmptyState />
     ) : fileState.kind !== "text" ? (
@@ -326,7 +330,13 @@ export default function EditorSection({
             letterSpacing: "0.08em",
           }}
         >
-          <span>{workspaceTab === "terminal" ? "WORKSPACE / TERMINAL" : "WORKSPACE / CODE"}</span>
+          <span>
+            {workspaceTab === "terminal"
+              ? "WORKSPACE / TERMINAL"
+              : workspaceTab === "agent"
+                ? "WORKSPACE / AGENT"
+                : "WORKSPACE / CODE"}
+          </span>
           {activeFile ? <span>{activeFile}</span> : null}
         </div>
         <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>{workspaceBody}</div>

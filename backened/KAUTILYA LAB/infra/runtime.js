@@ -1,5 +1,5 @@
 import { randomUUID } from 'crypto';
-import { exec, spawn } from 'child_process';
+import { spawn, spawnSync } from 'child_process';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
@@ -9,6 +9,7 @@ const PROJECT_ROOT = path.resolve(__dirname, '../..');
 const E2B_API_KEY = process.env.E2B_API_KEY;
 const E2B_API_URL = process.env.E2B_API_URL || '';
 const runningCommands = new Map();
+let wslAvailableCache = null;
 
 function normalizeRuntimeMode(mode = 'auto') {
   if (mode === 'sandbox' || mode === 'local') return mode;
@@ -37,17 +38,95 @@ function buildResult({
   };
 }
 
+function quoteBash(text) {
+  return `'${String(text || '').replace(/'/g, `'\"'\"'`)}'`;
+}
+
+function windowsPathToWsl(value = '') {
+  const normalized = String(value || '').replace(/\//g, '\\');
+  const driveMatch = normalized.match(/^([a-zA-Z]):\\(.*)$/);
+  if (!driveMatch) return normalized.replace(/\\/g, '/');
+  const drive = driveMatch[1].toLowerCase();
+  const rest = driveMatch[2].replace(/\\/g, '/');
+  return `/mnt/${drive}/${rest}`;
+}
+
+function hasWsl() {
+  if (process.platform !== 'win32') return false;
+  if (typeof wslAvailableCache === 'boolean') return wslAvailableCache;
+  try {
+    const result = spawnSync('wsl.exe', ['--status'], {
+      windowsHide: true,
+      stdio: 'ignore',
+    });
+    wslAvailableCache = result.status === 0;
+  } catch {
+    wslAvailableCache = false;
+  }
+  return wslAvailableCache;
+}
+
+function buildLocalCommand(command, cwd = PROJECT_ROOT) {
+  if (process.platform === 'win32' && hasWsl()) {
+    const wslCwd = windowsPathToWsl(cwd);
+    return {
+      file: 'wsl.exe',
+      args: ['bash', '-lc', `cd ${quoteBash(wslCwd)} && ${command}`],
+      shell: false,
+      runtime: 'local-wsl',
+    };
+  }
+
+  return {
+    file: command,
+    args: [],
+    shell: true,
+    runtime: 'local',
+  };
+}
+
 function execLocal(command, cwd = PROJECT_ROOT, commandId = randomUUID()) {
   const startedAt = new Date().toISOString();
   return new Promise((resolve) => {
-    exec(command, { cwd }, (error, stdout, stderr) => {
+    const local = buildLocalCommand(command, cwd);
+    const child = spawn(local.file, local.args, {
+      cwd,
+      shell: local.shell,
+      windowsHide: true,
+      env: process.env,
+    });
+
+    let stdout = '';
+    let stderr = '';
+
+    child.stdout.on('data', (chunk) => {
+      stdout += chunk.toString();
+    });
+    child.stderr.on('data', (chunk) => {
+      stderr += chunk.toString();
+    });
+
+    child.on('error', (error) => {
       resolve(buildResult({
         commandId,
-        runtime: 'local',
-        stdout: stdout || '',
-        stderr: stderr || '',
-        error: error ? error.message : null,
-        code: error ? error.code ?? 1 : 0,
+        runtime: local.runtime,
+        stdout,
+        stderr,
+        error: error?.message || 'command_failed',
+        code: error?.code ?? 1,
+        startedAt,
+        finishedAt: new Date().toISOString(),
+      }));
+    });
+
+    child.on('close', (code, signal) => {
+      resolve(buildResult({
+        commandId,
+        runtime: local.runtime,
+        stdout,
+        stderr,
+        error: signal ? `Command stopped by ${signal}.` : null,
+        code: signal ? 130 : code ?? 0,
         startedAt,
         finishedAt: new Date().toISOString(),
       }));
@@ -248,21 +327,22 @@ export async function runRuntimeStream({
   }
 
   return new Promise((resolve) => {
-    const child = spawn(command, {
+    const local = buildLocalCommand(command, cwd);
+    const child = spawn(local.file, local.args, {
       cwd,
-      shell: true,
+      shell: local.shell,
       windowsHide: true,
       env: process.env,
     });
 
     runningCommands.set(commandId, { kind: 'local', child });
-    emit(onEvent, { type: 'start', commandId, runtime: 'local', startedAt });
+    emit(onEvent, { type: 'start', commandId, runtime: local.runtime, startedAt });
 
     child.stdout.on('data', (chunk) => {
       emit(onEvent, {
         type: 'stdout',
         commandId,
-        runtime: 'local',
+        runtime: local.runtime,
         text: chunk.toString(),
       });
     });
@@ -271,7 +351,7 @@ export async function runRuntimeStream({
       emit(onEvent, {
         type: 'stderr',
         commandId,
-        runtime: 'local',
+        runtime: local.runtime,
         text: chunk.toString(),
       });
     });
@@ -281,12 +361,12 @@ export async function runRuntimeStream({
       emit(onEvent, {
         type: 'error',
         commandId,
-        runtime: 'local',
+        runtime: local.runtime,
         message: error.message,
         startedAt,
         finishedAt: new Date().toISOString(),
       });
-      resolve({ commandId, runtime: 'local' });
+      resolve({ commandId, runtime: local.runtime });
     });
 
     child.on('close', (code, signal) => {
@@ -296,7 +376,7 @@ export async function runRuntimeStream({
         emit(onEvent, {
           type: 'stopped',
           commandId,
-          runtime: 'local',
+          runtime: local.runtime,
           code: code ?? 130,
           signal,
           startedAt,
@@ -306,13 +386,13 @@ export async function runRuntimeStream({
         emit(onEvent, {
           type: 'done',
           commandId,
-          runtime: 'local',
+          runtime: local.runtime,
           code: code ?? 0,
           startedAt,
           finishedAt,
         });
       }
-      resolve({ commandId, runtime: 'local' });
+      resolve({ commandId, runtime: local.runtime });
     });
   });
 }

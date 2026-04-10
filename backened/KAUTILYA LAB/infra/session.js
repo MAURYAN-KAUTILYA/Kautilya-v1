@@ -15,6 +15,11 @@ const DEFAULT_PROFILE = {
   toneFormality: 'balanced',
   explanationDepth: 'balanced',
   autonomyPreference: 'balanced',
+  agentExecutionMode: 'cli_first',
+  cliApprovalMode: 'balanced',
+  runtimeTarget: 'local',
+  commandBudget: 8,
+  allowedCommandClasses: ['always_auto', 'balanced_auto', 'approval_required'],
   updatedAt: null,
 };
 

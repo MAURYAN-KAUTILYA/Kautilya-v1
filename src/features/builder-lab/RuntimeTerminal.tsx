@@ -6,7 +6,7 @@ import "xterm/css/xterm.css";
 type RuntimeMode = "auto" | "sandbox" | "local";
 
 interface ConsoleLine {
-  source: "runtime" | "preview" | "system";
+  source: "runtime" | "preview" | "system" | "agent";
   level: "log" | "info" | "warn" | "error";
   text: string;
 }
@@ -52,9 +52,9 @@ function deriveWorkingDirectory(filePath: string) {
 }
 
 function readStoredRuntimeMode(): RuntimeMode {
-  if (typeof window === "undefined") return "auto";
+  if (typeof window === "undefined") return "local";
   const stored = window.localStorage.getItem(TERMINAL_RUNTIME_KEY);
-  return stored === "sandbox" || stored === "local" ? stored : "auto";
+  return stored === "auto" || stored === "sandbox" || stored === "local" ? stored : "local";
 }
 
 function normalizeStreamText(text: string) {

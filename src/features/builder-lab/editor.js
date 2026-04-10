@@ -65,7 +65,7 @@ function NonTextState({ fileState }) {
                         ? "Use the preview pane to inspect this asset while keeping the editor focused on editable files."
                         : fileState.message || "This file cannot be edited inline here." })] }) }));
 }
-export default function EditorSection({ activeFile, code, fileState, openTabsCount, panelMode, workspaceTab, previewTab, previewUrl, terminalPanel, consoleEntries, onCodeChange, onPreviewTabChange, onPreviewUrlApply, onUseFilePreview, onClearConsole, onPreviewConsoleEvent, onSelectionChange, onDiagnosticsChange, }) {
+export default function EditorSection({ activeFile, code, fileState, openTabsCount, panelMode, workspaceTab, previewTab, previewUrl, terminalPanel, agentPanel, consoleEntries, onCodeChange, onPreviewTabChange, onPreviewUrlApply, onUseFilePreview, onClearConsole, onPreviewConsoleEvent, onSelectionChange, onDiagnosticsChange, }) {
     const { tokens } = useAppTheme();
     const monacoThemeName = `kautilya-${tokens.mode}-${tokens.accentId}`;
     const selectionSubscriptionRef = useRef(null);
@@ -78,7 +78,7 @@ export default function EditorSection({ activeFile, code, fileState, openTabsCou
         onSelectionChange?.(null);
         onDiagnosticsChange?.([]);
     }, [activeFile, onDiagnosticsChange, onSelectionChange]);
-    const workspaceBody = workspaceTab === "terminal" ? (terminalPanel) : openTabsCount === 0 ? (_jsx(EmptyState, {})) : fileState.kind !== "text" ? (_jsx(NonTextState, { fileState: fileState })) : (_jsx("div", { style: { ...surface, flex: 1, minHeight: 0, overflow: "hidden" }, children: _jsx(Editor, { beforeMount: (monaco) => {
+    const workspaceBody = workspaceTab === "terminal" ? (terminalPanel) : workspaceTab === "agent" ? (agentPanel) : openTabsCount === 0 ? (_jsx(EmptyState, {})) : fileState.kind !== "text" ? (_jsx(NonTextState, { fileState: fileState })) : (_jsx("div", { style: { ...surface, flex: 1, minHeight: 0, overflow: "hidden" }, children: _jsx(Editor, { beforeMount: (monaco) => {
                 monaco.editor.defineTheme(monacoThemeName, {
                     base: tokens.monacoTheme,
                     inherit: true,
@@ -158,5 +158,9 @@ export default function EditorSection({ activeFile, code, fileState, openTabsCou
                         fontFamily: "'SF Mono', 'JetBrains Mono', monospace",
                         fontSize: 10,
                         letterSpacing: "0.08em",
-                    }, children: [_jsx("span", { children: workspaceTab === "terminal" ? "WORKSPACE / TERMINAL" : "WORKSPACE / CODE" }), activeFile ? _jsx("span", { children: activeFile }) : null] }), _jsx("div", { style: { flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }, children: workspaceBody })] }) }));
+                    }, children: [_jsx("span", { children: workspaceTab === "terminal"
+                                ? "WORKSPACE / TERMINAL"
+                                : workspaceTab === "agent"
+                                    ? "WORKSPACE / AGENT"
+                                    : "WORKSPACE / CODE" }), activeFile ? _jsx("span", { children: activeFile }) : null] }), _jsx("div", { style: { flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }, children: workspaceBody })] }) }));
 }

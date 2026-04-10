@@ -132,9 +132,9 @@ function deriveWorkingDirectory(filePath) {
 }
 function readStoredRuntimeMode() {
     if (typeof window === "undefined")
-        return "auto";
+        return "local";
     const stored = window.localStorage.getItem(TERMINAL_RUNTIME_KEY);
-    return stored === "sandbox" || stored === "local" ? stored : "auto";
+    return stored === "sandbox" || stored === "local" ? stored : "local";
 }
 export function LegacyTerminal({ activeFile, sessionId, onConsoleEntry, }) {
     const [lines, setLines] = useState([
@@ -703,6 +703,42 @@ function AgentWorkflowRail({ workflows, onClose, onDecision, }) {
                                         fontSize: 10,
                                     }, children: "Deny" })] })) : null, workflow.steps.length > 0 ? (_jsxs("div", { style: { marginTop: 12 }, children: [_jsx("div", { style: { fontFamily: "'JetBrains Mono',monospace", fontSize: 8.5, color: "var(--builder-inverse-muted)", letterSpacing: "0.08em" }, children: "STEPS" }), _jsx("div", { style: { marginTop: 8, display: "flex", flexDirection: "column", gap: 8 }, children: workflow.steps.slice(-4).map((step) => (_jsxs("div", { style: { display: "flex", gap: 8, alignItems: "flex-start" }, children: [_jsx("span", { style: { width: 6, height: 6, borderRadius: "50%", background: statusColor(workflow.status), marginTop: 6, flexShrink: 0 } }), _jsxs("div", { children: [step.stage ? (_jsx("div", { style: { fontFamily: "'JetBrains Mono',monospace", fontSize: 8.5, color: "var(--builder-inverse-muted)", letterSpacing: "0.08em", textTransform: "uppercase" }, children: step.stage })) : null, _jsx("div", { style: { fontSize: 11.5, lineHeight: 1.5, color: "var(--builder-inverse-text)" }, children: step.message })] })] }, step.id))) })] })) : null, workflow.sources.length > 0 ? (_jsxs("div", { style: { marginTop: 12 }, children: [_jsx("div", { style: { fontFamily: "'JetBrains Mono',monospace", fontSize: 8.5, color: "var(--builder-inverse-muted)", letterSpacing: "0.08em" }, children: "SOURCES" }), _jsx("div", { style: { marginTop: 8, display: "flex", flexDirection: "column", gap: 6 }, children: workflow.sources.slice(0, 4).map((source) => (_jsx("a", { href: source.url, target: "_blank", rel: "noreferrer", style: { color: "#93C5FD", fontSize: 11, lineHeight: 1.45, textDecoration: "none" }, children: source.title || source.url }, source.url))) })] })) : null, workflow.imageUrls.length > 0 ? (_jsxs("div", { style: { marginTop: 12 }, children: [_jsx("div", { style: { fontFamily: "'JetBrains Mono',monospace", fontSize: 8.5, color: "var(--builder-inverse-muted)", letterSpacing: "0.08em" }, children: "IMAGES" }), _jsx("div", { style: { marginTop: 8, display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 8 }, children: workflow.imageUrls.slice(0, 4).map((url) => (_jsx("div", { style: { borderRadius: 10, overflow: "hidden", border: "1px solid var(--builder-inverse-border)", background: "rgba(255,255,255,0.04)", aspectRatio: "1 / 1" }, children: _jsx("img", { src: url, alt: workflow.query || AGENT_LABELS[workflow.agentType], style: { width: "100%", height: "100%", objectFit: "cover", display: "block" } }) }, url))) })] })) : null] }, workflow.agentType))) })] }));
 }
+function AgentActivityPanel({ entries, pendingApproval, onDecision, onClear, }) {
+    const labelForAction = pendingApproval?.action?.tool || "command";
+    return (_jsxs("div", { style: {
+            flex: 1,
+            minHeight: 0,
+            border: "1px solid var(--builder-border)",
+            borderRadius: 22,
+            background: "var(--builder-glass)",
+            boxShadow: "var(--shadow-md)",
+            backdropFilter: "blur(24px) saturate(160%)",
+            WebkitBackdropFilter: "blur(24px) saturate(160%)",
+            display: "flex",
+            flexDirection: "column",
+            overflow: "hidden",
+        }, children: [_jsxs("div", { style: {
+                    padding: "12px 14px",
+                    borderBottom: "1px solid var(--builder-border)",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: 12,
+                }, children: [_jsxs("div", { children: [_jsx("div", { style: { fontFamily: "'SF Mono','JetBrains Mono',monospace", fontSize: 10, color: "var(--builder-muted)", letterSpacing: "0.08em" }, children: "AGENT ACTIVITY" }), _jsx("div", { style: { marginTop: 4, fontSize: 12, color: "var(--builder-muted-strong)" }, children: "Tool actions, summaries, and approval gates stay separate from the user terminal." })] }), _jsx("button", { className: "ghost-btn", onClick: onClear, children: "Clear" })] }), pendingApproval ? (_jsxs("div", { style: {
+                    margin: 12,
+                    padding: 12,
+                    borderRadius: 16,
+                    border: "1px solid rgba(251,191,36,0.32)",
+                    background: "rgba(251,191,36,0.08)",
+                    display: "grid",
+                    gap: 10,
+                }, children: [_jsx("div", { style: { fontFamily: "'SF Mono','JetBrains Mono',monospace", fontSize: 9, color: "#FBBF24", letterSpacing: "0.08em" }, children: "APPROVAL REQUIRED" }), _jsxs("div", { style: { fontSize: 13, color: "var(--text-primary)", lineHeight: 1.55 }, children: [labelForAction, " is gated by backend policy."] }), pendingApproval.action?.reason ? (_jsx("div", { style: { fontSize: 12, color: "var(--builder-muted-strong)", lineHeight: 1.55 }, children: pendingApproval.action.reason })) : null, _jsxs("div", { style: { display: "flex", gap: 8 }, children: [_jsx("button", { className: "ghost-btn", onClick: () => onDecision(pendingApproval.jobId, "allow"), children: "Allow" }), _jsx("button", { className: "ghost-btn", onClick: () => onDecision(pendingApproval.jobId, "deny"), children: "Deny" })] })] })) : null, _jsx("div", { style: { flex: 1, minHeight: 0, overflowY: "auto", padding: 12, display: "flex", flexDirection: "column", gap: 8 }, children: entries.length === 0 ? (_jsx("div", { style: { fontSize: 13, color: "var(--builder-muted-strong)", lineHeight: 1.6 }, children: "Agent activity is clear." })) : (entries.map((entry) => (_jsxs("div", { style: {
+                        border: "1px solid var(--builder-border)",
+                        borderRadius: 16,
+                        padding: "10px 12px",
+                        background: "var(--bg-elevated)",
+                    }, children: [_jsxs("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginBottom: 6 }, children: [_jsx("span", { style: { fontFamily: "'SF Mono','JetBrains Mono',monospace", fontSize: 9, color: "var(--builder-muted)", letterSpacing: "0.08em" }, children: entry.level.toUpperCase() }), _jsx("span", { style: { fontFamily: "'SF Mono','JetBrains Mono',monospace", fontSize: 9, color: "var(--builder-muted)", letterSpacing: "0.04em" }, children: new Date(entry.timestamp).toLocaleTimeString() })] }), _jsx("div", { style: { fontSize: 12.5, color: "var(--text-primary)", lineHeight: 1.6, whiteSpace: "pre-wrap" }, children: entry.text })] }, entry.id)))) })] }));
+}
 const monacoLang = (ext) => ({
     tsx: "typescript",
     ts: "typescript",
@@ -768,6 +804,13 @@ export default function BuilderShell() {
     const [workspaceTab, setWorkspaceTab] = useState("code");
     const [previewTab, setPreviewTab] = useState("preview");
     const [previewUrl, setPreviewUrl] = useState(() => (typeof window === "undefined" ? "" : window.localStorage.getItem("kautilya_preview_url") ?? ""));
+    const [cliProfile, setCliProfile] = useState({
+        agentExecutionMode: "cli_first",
+        cliApprovalMode: "balanced",
+        runtimeTarget: "local",
+        commandBudget: 8,
+        allowedCommandClasses: ["always_auto", "balanced_auto", "approval_required"],
+    });
     const [workspaceSource, setWorkspaceSource] = useState("project");
     const [workspaceLabel, setWorkspaceLabel] = useState("Project Workspace");
     const [localReadOnly, setLocalReadOnly] = useState(false);
@@ -819,8 +862,18 @@ export default function BuilderShell() {
             timestamp: Date.now(),
         },
     ]);
+    const [agentConsoleEntries, setAgentConsoleEntries] = useState([
+        {
+            id: 1,
+            source: "agent",
+            level: "info",
+            text: "CLI agent activity will appear here.",
+            timestamp: Date.now(),
+        },
+    ]);
+    const [cliPendingApproval, setCliPendingApproval] = useState(null);
     const currentDiff = pendingDiffs[0] ?? null;
-    const consoleEntryIdRef = useRef(1);
+    const consoleEntryIdRef = useRef(2);
     const sendRequestLockRef = useRef(false);
     const filePickerRef = useRef(null);
     const folderPickerRef = useRef(null);
@@ -851,14 +904,16 @@ export default function BuilderShell() {
         const id = consoleEntryIdRef.current;
         consoleEntryIdRef.current += 1;
         const timestamp = Date.now();
-        setConsoleEntries((prev) => [
-            ...prev,
-            {
-                id,
-                timestamp,
-                ...entry,
-            },
-        ].slice(-500));
+        const nextEntry = {
+            id,
+            timestamp,
+            ...entry,
+        };
+        if (entry.source === "agent") {
+            setAgentConsoleEntries((prev) => [...prev, nextEntry].slice(-500));
+            return;
+        }
+        setConsoleEntries((prev) => [...prev, nextEntry].slice(-500));
     };
     const clearDragExpandTimeout = () => {
         if (dragExpandTimeoutRef.current) {
@@ -1148,6 +1203,50 @@ export default function BuilderShell() {
             return;
         window.localStorage.setItem("kautilya_preview_url", previewUrl);
     }, [previewUrl]);
+    useEffect(() => {
+        if (!sessionId)
+            return;
+        const loadProfile = async () => {
+            try {
+                const res = await fetch(`/api/session/profile?sessionId=${encodeURIComponent(sessionId)}`);
+                const payload = await res.json().catch(() => ({}));
+                const profile = payload?.profile || {};
+                setCliProfile({
+                    agentExecutionMode: profile.agentExecutionMode || "cli_first",
+                    cliApprovalMode: profile.cliApprovalMode || "balanced",
+                    runtimeTarget: profile.runtimeTarget || "local",
+                    commandBudget: Number.isFinite(Number(profile.commandBudget)) ? Number(profile.commandBudget) : 8,
+                    allowedCommandClasses: Array.isArray(profile.allowedCommandClasses) && profile.allowedCommandClasses.length > 0
+                        ? profile.allowedCommandClasses
+                        : ["always_auto", "balanced_auto", "approval_required"],
+                });
+            }
+            catch {
+                // keep defaults on failure
+            }
+        };
+        void loadProfile();
+    }, [sessionId]);
+    const updateCliProfile = async (patch) => {
+        const nextProfile = {
+            ...cliProfile,
+            ...patch,
+        };
+        setCliProfile(nextProfile);
+        try {
+            await fetch("/api/session/profile", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    sessionId,
+                    profile: nextProfile,
+                }),
+            });
+        }
+        catch {
+            addSystemMessage("Failed to persist CLI defaults for this session.", "error");
+        }
+    };
     const buildWorkspaceToolContext = () => {
         const openFiles = openTabs
             .map((tab) => {
@@ -1407,6 +1506,54 @@ export default function BuilderShell() {
         if (!data || typeof data !== "object")
             return;
         const eventAgentType = data.agentType;
+        if (data.type === "cli_plan") {
+            const plan = Array.isArray(data.plan) ? data.plan : [];
+            if (plan.length > 0) {
+                addSystemMessage(`CLI plan:\n${plan.map((step, idx) => `${idx + 1}. ${step}`).join("\n")}`, "done");
+                appendConsoleEntry({ source: "agent", level: "info", text: `CLI plan:\n${plan.join("\n")}` });
+            }
+            setCliPendingApproval(null);
+            return;
+        }
+        if (data.type === "cli_action") {
+            const action = data.action || {};
+            const tool = action.tool || "tool";
+            const reason = action.reason ? ` — ${action.reason}` : "";
+            appendConsoleEntry({ source: "agent", level: "info", text: `Action: ${tool}${reason}` });
+            return;
+        }
+        if (data.type === "cli_result") {
+            const summary = data.summary || "Result received.";
+            appendConsoleEntry({ source: "agent", level: "info", text: `Result: ${summary}` });
+            setCliPendingApproval(null);
+            return;
+        }
+        if (data.type === "cli_approval_required") {
+            addSystemMessage("CLI command approval required.", "running");
+            appendConsoleEntry({ source: "agent", level: "warn", text: "CLI approval required for command execution." });
+            setCliPendingApproval({
+                jobId: data.jobId,
+                action: data.action || null,
+                policy: data.policy || null,
+            });
+            setPanelMode("editor");
+            setWorkspaceTab("agent");
+            setStatus("Awaiting approval");
+            updateMessage(assistantId, { status: "running" });
+            return;
+        }
+        if (data.type === "cli_blocked") {
+            const reason = data.reason || data.policy?.reason || "blocked";
+            appendConsoleEntry({ source: "agent", level: "error", text: `CLI blocked: ${reason}` });
+            addSystemMessage(`CLI blocked: ${reason}`, "error");
+            setCliPendingApproval(null);
+            return;
+        }
+        if (data.type === "cli_budget") {
+            const remaining = typeof data.remaining === "number" ? data.remaining : "";
+            appendConsoleEntry({ source: "agent", level: "info", text: `CLI budget remaining: ${remaining}` });
+            return;
+        }
         if (data.type === "stage") {
             setStatus(data.label || "Running...");
             updateMessage(assistantId, { status: "running" });
@@ -1702,12 +1849,14 @@ export default function BuilderShell() {
         if (data.type === "error") {
             updateMessage(assistantId, { status: "error" });
             addSystemMessage(data.message || "Pipeline error", "error");
+            setCliPendingApproval(null);
             setStatus("Error");
             setActiveAssistantId((prev) => (prev === assistantId ? null : prev));
             return;
         }
         if (data.type === "done") {
             updateMessage(assistantId, { status: "done" });
+            setCliPendingApproval(null);
             setStatus("Ready");
             setActiveAssistantId((prev) => (prev === assistantId ? null : prev));
         }
@@ -1854,6 +2003,14 @@ export default function BuilderShell() {
         });
         await consumeSseResponse(res, assistantId);
     };
+    const resumeCliJob = async (jobId, decision, assistantId) => {
+        const res = await fetch(`/api/code/jobs/${jobId}/cli-decision`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ decision }),
+        });
+        await consumeSseResponse(res, assistantId);
+    };
     const handleSend = async () => {
         let text = input.trim();
         if ((!text && draftCommands.length === 0) || sending || sendRequestLockRef.current)
@@ -1909,6 +2066,7 @@ export default function BuilderShell() {
                 webResearch: effectiveParallelAgents.webResearch ? "requested" : "idle",
                 designInspiration: effectiveParallelAgents.designInspiration ? "requested" : "idle",
             });
+            setCliPendingApproval(null);
             setAgentWorkflows([]);
             setWorkflowRailOpen(false);
             setActiveAssistantId(assistantId);
@@ -1992,6 +2150,24 @@ export default function BuilderShell() {
         }
         catch (err) {
             addSystemMessage(err?.message || "Failed to resume the King pipeline.", "error");
+            setStatus("Error");
+        }
+        finally {
+            setSending(false);
+        }
+    };
+    const handleCliDecision = async (jobId, decision) => {
+        const assistantId = activeAssistantId ?? [...messages].reverse().find((msg) => msg.role === "assistant" && msg.status !== "done" && msg.status !== "error")?.id;
+        if (!assistantId)
+            return;
+        setSending(true);
+        setStatus(decision === "allow" ? "Resuming CLI action..." : "Skipping CLI action...");
+        try {
+            setCliPendingApproval(null);
+            await resumeCliJob(jobId, decision, assistantId);
+        }
+        catch (err) {
+            addSystemMessage(err?.message || "Failed to resume the CLI loop.", "error");
             setStatus("Error");
         }
         finally {
@@ -2379,6 +2555,10 @@ export default function BuilderShell() {
     const handleClearConsole = () => {
         setConsoleEntries([]);
     };
+    const handleClearAgentActivity = () => {
+        setAgentConsoleEntries([]);
+        setCliPendingApproval(null);
+    };
     const canCreateExplorerItem = workspaceSource === "project" || (workspaceSource === "local" && !localReadOnly && !!localRootDirRef.current);
     const canRenameExplorerItem = canCreateExplorerItem;
     const canDeleteExplorerItem = canCreateExplorerItem;
@@ -2565,7 +2745,7 @@ export default function BuilderShell() {
                                         borderLeft: isActive ? "2px solid var(--accent-strong)" : "2px solid transparent",
                                     }, children: [_jsx("span", { style: { display: "flex" }, children: _jsx(Icon, {}) }), _jsx("span", { style: { fontFamily: "'JetBrains Mono',monospace", fontSize: 8, letterSpacing: "0.08em" }, children: item.label })] }, item.id));
                                 return isSoon ? _jsx(ComingSoonTooltip, { children: button }, item.id) : button;
-                            }), _jsx("div", { style: { flex: 1 } })] }), chatOpen ? (_jsx(AIPanel, { variant: variant, section: section, medium: medium, input: input, onInputChange: handleComposerInputChange, onSend: handleSend, status: status, sending: sending, messages: messages, fileStatus: fileStatus, creditStatus: creditStatus, applyMode: applyMode, onApplyModeChange: setApplyMode, apiKeyInfo: apiKeyInfo, onSetApiKey: handleSetApiKey, onVariantChange: setVariant, onSectionChange: setSection, onMediumChange: setMedium, parallelAgents: parallelAgents, parallelStatuses: parallelAgentStates, onParallelAgentToggle: handleParallelAgentToggle, attachments: draftAttachments, sketchNotesCount: sketchNotes.length, onOpenSketchBoard: () => setSketchBoardOpen(true), onAttachFiles: handleAttachFiles, onAttachImages: handleAttachImages, onRemoveAttachment: handleRemoveAttachment, draftCommands: draftCommands, commandErrors: commandResolution.errors, commandWarnings: [...commandResolution.warnings, ...commandResolution.notices], canSend: Boolean(input.trim() || draftCommands.length), commandSheetOpen: commandSheetOpen, onCommandSheetOpenChange: setCommandSheetOpen, onAddDraftCommand: addDraftCommand, onRemoveDraftCommand: removeDraftCommand, onClose: () => setChatOpen(false) })) : null, _jsxs("div", { className: "builder-main", children: [_jsxs("div", { className: "builder-topbar", children: [_jsxs("div", { style: { display: "flex", alignItems: "center", gap: 8, minWidth: 0 }, children: [panelMode === "editor" ? (_jsx("button", { onClick: () => setFileTreeOpen((v) => !v), title: "Toggle explorer", style: {
+                            }), _jsx("div", { style: { flex: 1 } })] }), chatOpen ? (_jsx(AIPanel, { variant: variant, section: section, medium: medium, input: input, onInputChange: handleComposerInputChange, onSend: handleSend, status: status, sending: sending, messages: messages, fileStatus: fileStatus, creditStatus: creditStatus, applyMode: applyMode, onApplyModeChange: setApplyMode, apiKeyInfo: apiKeyInfo, onSetApiKey: handleSetApiKey, onVariantChange: setVariant, onSectionChange: setSection, onMediumChange: setMedium, parallelAgents: parallelAgents, parallelStatuses: parallelAgentStates, onParallelAgentToggle: handleParallelAgentToggle, attachments: draftAttachments, sketchNotesCount: sketchNotes.length, onOpenSketchBoard: () => setSketchBoardOpen(true), onAttachFiles: handleAttachFiles, onAttachImages: handleAttachImages, onRemoveAttachment: handleRemoveAttachment, draftCommands: draftCommands, commandErrors: commandResolution.errors, commandWarnings: [...commandResolution.warnings, ...commandResolution.notices], canSend: Boolean(input.trim() || draftCommands.length), commandSheetOpen: commandSheetOpen, onCommandSheetOpenChange: setCommandSheetOpen, onAddDraftCommand: addDraftCommand, onRemoveDraftCommand: removeDraftCommand, onClose: () => setChatOpen(false), cliProfile: cliProfile, onCliProfileChange: updateCliProfile })) : null, _jsxs("div", { className: "builder-main", children: [_jsxs("div", { className: "builder-topbar", children: [_jsxs("div", { style: { display: "flex", alignItems: "center", gap: 8, minWidth: 0 }, children: [panelMode === "editor" ? (_jsx("button", { onClick: () => setFileTreeOpen((v) => !v), title: "Toggle explorer", style: {
                                                     background: fileTreeOpen ? "var(--accent-soft)" : "transparent",
                                                     border: fileTreeOpen ? "1px solid rgba(var(--accent-rgb), 0.24)" : "1px solid transparent",
                                                     color: fileTreeOpen ? "var(--accent-strong)" : "var(--builder-muted)",
@@ -2576,12 +2756,12 @@ export default function BuilderShell() {
                                                     transition: "all 0.15s",
                                                 }, children: _jsx(IMenu, {}) })) : null, _jsx("div", { style: { fontFamily: "'SF Mono','JetBrains Mono',monospace", fontSize: 10, color: "var(--builder-muted)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }, children: activeFile
                                                     ? activeFile.split("/").map((p, i, a) => (_jsxs("span", { children: [_jsx("span", { style: { color: i === a.length - 1 ? "var(--text-primary)" : "var(--builder-muted-soft)" }, children: p }), i < a.length - 1 ? _jsx("span", { style: { color: "var(--text-quaternary)", margin: "0 3px" }, children: "/" }) : null] }, `${p}-${i}`)))
-                                                    : _jsx("span", { style: { color: "var(--builder-muted-soft)" }, children: workspaceLabel }) }), workspaceSource === "local" ? (_jsx("div", { style: { fontFamily: "'SF Mono','JetBrains Mono',monospace", fontSize: 9, color: localReadOnly ? "var(--accent-alt)" : "var(--accent-strong)", letterSpacing: "0.08em", whiteSpace: "nowrap" }, children: localReadOnly ? "LOCAL READ ONLY" : "LOCAL FOLDER" })) : null] }), _jsxs("div", { style: { display: "flex", alignItems: "center", gap: 8 }, children: [_jsxs("div", { style: { display: "flex", alignItems: "center", padding: 2, borderRadius: 999, border: "1px solid var(--builder-border)", background: "var(--builder-glass)" }, children: [_jsx("button", { onClick: () => setPanelMode("editor"), style: { background: panelMode === "editor" ? "var(--accent-soft)" : "transparent", border: "none", color: panelMode === "editor" ? "var(--accent-strong)" : "var(--builder-muted)", padding: "6px 12px", borderRadius: 999, cursor: "pointer", fontFamily: "'SF Mono','JetBrains Mono',monospace", fontSize: 9, letterSpacing: "0.08em" }, children: "EDITOR" }), _jsx("button", { onClick: () => setPanelMode("preview"), style: { background: panelMode === "preview" ? "var(--accent-soft)" : "transparent", border: "none", color: panelMode === "preview" ? "var(--accent-strong)" : "var(--builder-muted)", padding: "6px 12px", borderRadius: 999, cursor: "pointer", fontFamily: "'SF Mono','JetBrains Mono',monospace", fontSize: 9, letterSpacing: "0.08em" }, children: "PREVIEW" })] }), panelMode === "editor" ? (_jsxs("div", { style: { display: "flex", alignItems: "center", padding: 2, borderRadius: 999, border: "1px solid var(--builder-border)", background: "var(--builder-glass)" }, children: [_jsx("button", { onClick: () => setWorkspaceTab("code"), style: { background: workspaceTab === "code" ? "var(--accent-soft)" : "transparent", border: "none", color: workspaceTab === "code" ? "var(--accent-strong)" : "var(--builder-muted)", padding: "6px 12px", borderRadius: 999, cursor: "pointer", fontFamily: "'SF Mono','JetBrains Mono',monospace", fontSize: 9, letterSpacing: "0.08em" }, children: "CODE" }), _jsx("button", { onClick: () => setWorkspaceTab("terminal"), style: { background: workspaceTab === "terminal" ? "var(--accent-soft)" : "transparent", border: "none", color: workspaceTab === "terminal" ? "var(--accent-strong)" : "var(--builder-muted)", padding: "6px 12px", borderRadius: 999, cursor: "pointer", fontFamily: "'SF Mono','JetBrains Mono',monospace", fontSize: 9, letterSpacing: "0.08em" }, children: "TERMINAL" })] })) : (_jsxs("div", { style: { display: "flex", alignItems: "center", padding: 2, borderRadius: 999, border: "1px solid var(--builder-border)", background: "var(--builder-glass)" }, children: [_jsx("button", { onClick: () => setPreviewTab("preview"), style: { background: previewTab === "preview" ? "var(--accent-soft)" : "transparent", border: "none", color: previewTab === "preview" ? "var(--accent-strong)" : "var(--builder-muted)", padding: "6px 12px", borderRadius: 999, cursor: "pointer", fontFamily: "'SF Mono','JetBrains Mono',monospace", fontSize: 9, letterSpacing: "0.08em" }, children: "PREVIEW" }), _jsx("button", { onClick: () => setPreviewTab("console"), style: { background: previewTab === "console" ? "var(--accent-soft)" : "transparent", border: "none", color: previewTab === "console" ? "var(--accent-strong)" : "var(--builder-muted)", padding: "6px 12px", borderRadius: 999, cursor: "pointer", fontFamily: "'SF Mono','JetBrains Mono',monospace", fontSize: 9, letterSpacing: "0.08em" }, children: "CONSOLE" })] })), _jsxs("button", { onClick: () => { setPanelMode("editor"); setWorkspaceTab("terminal"); }, title: "Open terminal", style: { display: "flex", alignItems: "center", gap: 5, padding: "6px 12px", borderRadius: 999, border: "1px solid var(--builder-border)", background: "var(--builder-glass)", color: "var(--builder-muted-strong)", cursor: "pointer", fontFamily: "'SF Mono','JetBrains Mono',monospace", fontSize: 9, letterSpacing: "0.08em", transition: "all 0.15s" }, children: [_jsx(IPlay, {}), " OPEN"] }), _jsx("button", { onClick: downloadFile, title: "Download file", style: { background: "none", border: "none", color: "var(--builder-muted)", cursor: "pointer", display: "flex", padding: 4 }, children: _jsx(IDownload, {}) }), !chatOpen ? (_jsx("button", { onClick: () => setChatOpen(true), title: "Open chat", style: { background: "var(--accent-soft)", border: "1px solid rgba(var(--accent-rgb), 0.24)", color: "var(--accent-strong)", cursor: "pointer", display: "flex", padding: "6px 8px", borderRadius: 10 }, children: _jsx(IBot, {}) })) : null] })] }), panelMode === "editor" ? (_jsx("div", { style: { height: 38, flexShrink: 0, display: "flex", alignItems: "center", background: "var(--builder-glass)", borderBottom: "1px solid var(--builder-border)", overflow: "hidden" }, children: openTabs.map((tab) => {
+                                                    : _jsx("span", { style: { color: "var(--builder-muted-soft)" }, children: workspaceLabel }) }), workspaceSource === "local" ? (_jsx("div", { style: { fontFamily: "'SF Mono','JetBrains Mono',monospace", fontSize: 9, color: localReadOnly ? "var(--accent-alt)" : "var(--accent-strong)", letterSpacing: "0.08em", whiteSpace: "nowrap" }, children: localReadOnly ? "LOCAL READ ONLY" : "LOCAL FOLDER" })) : null] }), _jsxs("div", { style: { display: "flex", alignItems: "center", gap: 8 }, children: [_jsxs("div", { style: { display: "flex", alignItems: "center", padding: 2, borderRadius: 999, border: "1px solid var(--builder-border)", background: "var(--builder-glass)" }, children: [_jsx("button", { onClick: () => setPanelMode("editor"), style: { background: panelMode === "editor" ? "var(--accent-soft)" : "transparent", border: "none", color: panelMode === "editor" ? "var(--accent-strong)" : "var(--builder-muted)", padding: "6px 12px", borderRadius: 999, cursor: "pointer", fontFamily: "'SF Mono','JetBrains Mono',monospace", fontSize: 9, letterSpacing: "0.08em" }, children: "EDITOR" }), _jsx("button", { onClick: () => setPanelMode("preview"), style: { background: panelMode === "preview" ? "var(--accent-soft)" : "transparent", border: "none", color: panelMode === "preview" ? "var(--accent-strong)" : "var(--builder-muted)", padding: "6px 12px", borderRadius: 999, cursor: "pointer", fontFamily: "'SF Mono','JetBrains Mono',monospace", fontSize: 9, letterSpacing: "0.08em" }, children: "PREVIEW" })] }), panelMode === "editor" ? (_jsxs("div", { style: { display: "flex", alignItems: "center", padding: 2, borderRadius: 999, border: "1px solid var(--builder-border)", background: "var(--builder-glass)" }, children: [_jsx("button", { onClick: () => setWorkspaceTab("code"), style: { background: workspaceTab === "code" ? "var(--accent-soft)" : "transparent", border: "none", color: workspaceTab === "code" ? "var(--accent-strong)" : "var(--builder-muted)", padding: "6px 12px", borderRadius: 999, cursor: "pointer", fontFamily: "'SF Mono','JetBrains Mono',monospace", fontSize: 9, letterSpacing: "0.08em" }, children: "CODE" }), _jsx("button", { onClick: () => setWorkspaceTab("terminal"), style: { background: workspaceTab === "terminal" ? "var(--accent-soft)" : "transparent", border: "none", color: workspaceTab === "terminal" ? "var(--accent-strong)" : "var(--builder-muted)", padding: "6px 12px", borderRadius: 999, cursor: "pointer", fontFamily: "'SF Mono','JetBrains Mono',monospace", fontSize: 9, letterSpacing: "0.08em" }, children: "TERMINAL" }), _jsx("button", { onClick: () => setWorkspaceTab("agent"), style: { background: workspaceTab === "agent" ? "var(--accent-soft)" : "transparent", border: "none", color: workspaceTab === "agent" ? "var(--accent-strong)" : "var(--builder-muted)", padding: "6px 12px", borderRadius: 999, cursor: "pointer", fontFamily: "'SF Mono','JetBrains Mono',monospace", fontSize: 9, letterSpacing: "0.08em" }, children: "AGENT" })] })) : (_jsxs("div", { style: { display: "flex", alignItems: "center", padding: 2, borderRadius: 999, border: "1px solid var(--builder-border)", background: "var(--builder-glass)" }, children: [_jsx("button", { onClick: () => setPreviewTab("preview"), style: { background: previewTab === "preview" ? "var(--accent-soft)" : "transparent", border: "none", color: previewTab === "preview" ? "var(--accent-strong)" : "var(--builder-muted)", padding: "6px 12px", borderRadius: 999, cursor: "pointer", fontFamily: "'SF Mono','JetBrains Mono',monospace", fontSize: 9, letterSpacing: "0.08em" }, children: "PREVIEW" }), _jsx("button", { onClick: () => setPreviewTab("console"), style: { background: previewTab === "console" ? "var(--accent-soft)" : "transparent", border: "none", color: previewTab === "console" ? "var(--accent-strong)" : "var(--builder-muted)", padding: "6px 12px", borderRadius: 999, cursor: "pointer", fontFamily: "'SF Mono','JetBrains Mono',monospace", fontSize: 9, letterSpacing: "0.08em" }, children: "CONSOLE" })] })), _jsxs("button", { onClick: () => { setPanelMode("editor"); setWorkspaceTab("terminal"); }, title: "Open terminal", style: { display: "flex", alignItems: "center", gap: 5, padding: "6px 12px", borderRadius: 999, border: "1px solid var(--builder-border)", background: "var(--builder-glass)", color: "var(--builder-muted-strong)", cursor: "pointer", fontFamily: "'SF Mono','JetBrains Mono',monospace", fontSize: 9, letterSpacing: "0.08em", transition: "all 0.15s" }, children: [_jsx(IPlay, {}), " OPEN"] }), _jsx("button", { onClick: downloadFile, title: "Download file", style: { background: "none", border: "none", color: "var(--builder-muted)", cursor: "pointer", display: "flex", padding: 4 }, children: _jsx(IDownload, {}) }), !chatOpen ? (_jsx("button", { onClick: () => setChatOpen(true), title: "Open chat", style: { background: "var(--accent-soft)", border: "1px solid rgba(var(--accent-rgb), 0.24)", color: "var(--accent-strong)", cursor: "pointer", display: "flex", padding: "6px 8px", borderRadius: 10 }, children: _jsx(IBot, {}) })) : null] })] }), panelMode === "editor" ? (_jsx("div", { style: { height: 38, flexShrink: 0, display: "flex", alignItems: "center", background: "var(--builder-glass)", borderBottom: "1px solid var(--builder-border)", overflow: "hidden" }, children: openTabs.map((tab) => {
                                     const ext = fileExt(tab);
                                     const dotC = LANG_COLORS[ext] ?? "#6B7280";
                                     const isAct = tab === activeFile;
                                     return (_jsxs("div", { className: "tab-btn", onClick: () => openFile(tab), style: { display: "flex", alignItems: "center", gap: 6, padding: "0 12px", height: "100%", cursor: "pointer", background: isAct ? "var(--accent-soft)" : "transparent", borderRight: "1px solid var(--builder-border)", borderBottom: isAct ? "1px solid var(--accent-strong)" : "1px solid transparent", minWidth: 0, flexShrink: 0 }, children: [_jsx("span", { style: { width: 5, height: 5, borderRadius: "50%", background: dotC, flexShrink: 0 } }), _jsx("span", { style: { fontFamily: "'SF Mono','JetBrains Mono',monospace", fontSize: 11, color: isAct ? "var(--text-primary)" : "var(--builder-muted)", whiteSpace: "nowrap" }, children: fileName(tab) }), _jsx("span", { className: "tab-close", onClick: (e) => closeTab(tab, e), style: { opacity: 0, color: "var(--builder-muted)", display: "flex", transition: "opacity 0.1s", cursor: "pointer", marginLeft: 2 }, children: _jsx(IClose, {}) })] }, tab));
-                                }) })) : null, _jsxs("div", { style: { flex: 1, minHeight: 0, display: "flex" }, children: [panelMode === "editor" && fileTreeOpen ? (_jsxs("div", { style: { width: 286, flexShrink: 0, background: "var(--builder-glass)", borderRight: "1px solid var(--builder-border)", display: "flex", overflow: "hidden", backdropFilter: "blur(24px) saturate(160%)", WebkitBackdropFilter: "blur(24px) saturate(160%)" }, children: [_jsx("div", { style: { width: 44, borderRight: "1px solid var(--builder-border)", display: "flex", flexDirection: "column", alignItems: "center", paddingTop: 10, gap: 8, background: "var(--builder-sidebar-bg)" }, children: _jsx("button", { title: "Files", style: { width: 30, height: 30, border: "none", background: "var(--accent-soft)", color: "var(--accent-strong)", borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "center" }, children: _jsx(IFiles, {}) }) }), _jsxs("div", { style: { flex: 1, display: "flex", flexDirection: "column", overflow: "hidden" }, children: [_jsxs("div", { style: { padding: "12px 14px 10px", borderBottom: "1px solid var(--builder-border)", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }, children: [_jsxs("div", { style: { minWidth: 0 }, children: [_jsx("div", { style: { fontSize: 10, fontFamily: "'SF Mono','JetBrains Mono',monospace", color: "var(--builder-muted)", letterSpacing: "0.08em" }, children: "EXPLORER" }), _jsx("div", { style: { fontSize: 11, color: "var(--builder-muted-strong)", marginTop: 4, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }, children: workspaceLabel })] }), _jsxs("div", { style: { display: "flex", alignItems: "center", gap: 4 }, children: [_jsx("button", { className: "ghost-icon-btn", onClick: () => startCreateEntry("file"), disabled: !canCreateExplorerItem, title: "New File", children: _jsx(IPlus, {}) }), _jsx("button", { className: "ghost-icon-btn", onClick: () => startCreateEntry("folder"), disabled: !canCreateExplorerItem, title: "New Folder", children: _jsx(IFolderPlus, {}) }), _jsx("button", { className: "ghost-icon-btn", onClick: () => void (workspaceSource === "project" ? refreshFileTree() : refreshLocalWorkspaceFromHandle()), title: "Refresh", children: _jsx(IRefresh, {}) }), _jsx("button", { className: "ghost-icon-btn", onClick: () => setOpenFolders(new Set()), title: "Collapse All", children: _jsx(ICollapse, {}) })] })] }), _jsxs("div", { style: { padding: "8px 12px", borderBottom: "1px solid var(--builder-border)", display: "flex", flexWrap: "wrap", gap: 6 }, children: [_jsx("button", { className: "ghost-btn", onClick: () => void openSystemFile(), children: "Open File" }), _jsx("button", { className: "ghost-btn", onClick: () => void openSystemFolder(), children: "Open Folder" }), workspaceSource === "local" ? _jsx("button", { className: "ghost-btn", onClick: () => void openProjectWorkspace(), children: "Project" }) : null, localReadOnly ? _jsx("span", { style: { fontFamily: "'SF Mono','JetBrains Mono',monospace", fontSize: 9, color: "var(--accent-alt)", letterSpacing: "0.08em", alignSelf: "center" }, children: "READ ONLY" }) : null] }), _jsx(FileTree, { tree: fileTree, activeFile: activeFile, selectedPath: selectedExplorerPath, draft: explorerDraft, openFolders: openFolders, canRename: canRenameExplorerItem, canDelete: canDeleteExplorerItem, dragState: explorerDragState, onSelectPath: setSelectedExplorerPath, onOpenFile: openFile, onToggleFolder: handleToggleFolder, onStartRename: startRenameEntry, onDelete: deleteExplorerNode, onDraftChange: (value) => setExplorerDraft((prev) => (prev ? { ...prev, value } : prev)), onCommitDraft: () => void commitExplorerDraft(), onCancelDraft: () => setExplorerDraft(null), onDragStart: handleExplorerDragStart, onDragEnd: handleExplorerDragEnd, onDragOverTarget: handleExplorerDragOverTarget, onDragLeaveTarget: handleExplorerDragLeaveTarget, onDropTarget: (node) => void handleExplorerDropTarget(node), onDropRoot: () => void handleExplorerDropRoot() })] })] })) : null, _jsx(EditorSection, { activeFile: activeFile, code: code, fileState: activeFileState, openTabsCount: openTabs.length, panelMode: panelMode, workspaceTab: workspaceTab, previewTab: previewTab, previewUrl: previewUrl, terminalPanel: _jsx(RuntimeTerminal, { activeFile: activeFile, sessionId: sessionId, workspaceContext: buildWorkspaceToolContext(), onConsoleEntry: appendConsoleEntry }), consoleEntries: consoleEntries, onCodeChange: setCode, onPreviewTabChange: setPreviewTab, onPreviewUrlApply: handlePreviewUrlApply, onUseFilePreview: handleUseFilePreview, onClearConsole: handleClearConsole, onPreviewConsoleEvent: appendConsoleEntry, onSelectionChange: setEditorSelection, onDiagnosticsChange: setEditorDiagnostics }), _jsx("input", { ref: filePickerRef, type: "file", onChange: handlePickedFileChange, style: { display: "none" } }), _jsx("input", { ref: folderPickerRef, type: "file", multiple: true, onChange: handlePickedFolderChange, style: { display: "none" } }), _jsx("input", { ref: attachmentFilePickerRef, type: "file", multiple: true, onChange: handleAttachmentFileChange, style: { display: "none" } }), _jsx("input", { ref: attachmentImagePickerRef, type: "file", accept: "image/*", multiple: true, onChange: handleAttachmentImageChange, style: { display: "none" } })] })] }), workflowRailOpen && agentWorkflows.length > 0 ? (_jsx(AgentWorkflowRail, { workflows: agentWorkflows, onClose: () => setWorkflowRailOpen(false), onDecision: handleAgentDecision })) : null] }), _jsx(SketchBoard, { open: sketchBoardOpen, value: sketchBoard, onChange: setSketchBoard, onNotesChange: () => {
+                                }) })) : null, _jsxs("div", { style: { flex: 1, minHeight: 0, display: "flex" }, children: [panelMode === "editor" && fileTreeOpen ? (_jsxs("div", { style: { width: 286, flexShrink: 0, background: "var(--builder-glass)", borderRight: "1px solid var(--builder-border)", display: "flex", overflow: "hidden", backdropFilter: "blur(24px) saturate(160%)", WebkitBackdropFilter: "blur(24px) saturate(160%)" }, children: [_jsx("div", { style: { width: 44, borderRight: "1px solid var(--builder-border)", display: "flex", flexDirection: "column", alignItems: "center", paddingTop: 10, gap: 8, background: "var(--builder-sidebar-bg)" }, children: _jsx("button", { title: "Files", style: { width: 30, height: 30, border: "none", background: "var(--accent-soft)", color: "var(--accent-strong)", borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "center" }, children: _jsx(IFiles, {}) }) }), _jsxs("div", { style: { flex: 1, display: "flex", flexDirection: "column", overflow: "hidden" }, children: [_jsxs("div", { style: { padding: "12px 14px 10px", borderBottom: "1px solid var(--builder-border)", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }, children: [_jsxs("div", { style: { minWidth: 0 }, children: [_jsx("div", { style: { fontSize: 10, fontFamily: "'SF Mono','JetBrains Mono',monospace", color: "var(--builder-muted)", letterSpacing: "0.08em" }, children: "EXPLORER" }), _jsx("div", { style: { fontSize: 11, color: "var(--builder-muted-strong)", marginTop: 4, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }, children: workspaceLabel })] }), _jsxs("div", { style: { display: "flex", alignItems: "center", gap: 4 }, children: [_jsx("button", { className: "ghost-icon-btn", onClick: () => startCreateEntry("file"), disabled: !canCreateExplorerItem, title: "New File", children: _jsx(IPlus, {}) }), _jsx("button", { className: "ghost-icon-btn", onClick: () => startCreateEntry("folder"), disabled: !canCreateExplorerItem, title: "New Folder", children: _jsx(IFolderPlus, {}) }), _jsx("button", { className: "ghost-icon-btn", onClick: () => void (workspaceSource === "project" ? refreshFileTree() : refreshLocalWorkspaceFromHandle()), title: "Refresh", children: _jsx(IRefresh, {}) }), _jsx("button", { className: "ghost-icon-btn", onClick: () => setOpenFolders(new Set()), title: "Collapse All", children: _jsx(ICollapse, {}) })] })] }), _jsxs("div", { style: { padding: "8px 12px", borderBottom: "1px solid var(--builder-border)", display: "flex", flexWrap: "wrap", gap: 6 }, children: [_jsx("button", { className: "ghost-btn", onClick: () => void openSystemFile(), children: "Open File" }), _jsx("button", { className: "ghost-btn", onClick: () => void openSystemFolder(), children: "Open Folder" }), workspaceSource === "local" ? _jsx("button", { className: "ghost-btn", onClick: () => void openProjectWorkspace(), children: "Project" }) : null, localReadOnly ? _jsx("span", { style: { fontFamily: "'SF Mono','JetBrains Mono',monospace", fontSize: 9, color: "var(--accent-alt)", letterSpacing: "0.08em", alignSelf: "center" }, children: "READ ONLY" }) : null] }), _jsx(FileTree, { tree: fileTree, activeFile: activeFile, selectedPath: selectedExplorerPath, draft: explorerDraft, openFolders: openFolders, canRename: canRenameExplorerItem, canDelete: canDeleteExplorerItem, dragState: explorerDragState, onSelectPath: setSelectedExplorerPath, onOpenFile: openFile, onToggleFolder: handleToggleFolder, onStartRename: startRenameEntry, onDelete: deleteExplorerNode, onDraftChange: (value) => setExplorerDraft((prev) => (prev ? { ...prev, value } : prev)), onCommitDraft: () => void commitExplorerDraft(), onCancelDraft: () => setExplorerDraft(null), onDragStart: handleExplorerDragStart, onDragEnd: handleExplorerDragEnd, onDragOverTarget: handleExplorerDragOverTarget, onDragLeaveTarget: handleExplorerDragLeaveTarget, onDropTarget: (node) => void handleExplorerDropTarget(node), onDropRoot: () => void handleExplorerDropRoot() })] })] })) : null, _jsx(EditorSection, { activeFile: activeFile, code: code, fileState: activeFileState, openTabsCount: openTabs.length, panelMode: panelMode, workspaceTab: workspaceTab, previewTab: previewTab, previewUrl: previewUrl, terminalPanel: _jsx(RuntimeTerminal, { activeFile: activeFile, sessionId: sessionId, workspaceContext: buildWorkspaceToolContext(), onConsoleEntry: appendConsoleEntry }), agentPanel: _jsx(AgentActivityPanel, { entries: agentConsoleEntries, pendingApproval: cliPendingApproval, onDecision: handleCliDecision, onClear: handleClearAgentActivity }), consoleEntries: consoleEntries, onCodeChange: setCode, onPreviewTabChange: setPreviewTab, onPreviewUrlApply: handlePreviewUrlApply, onUseFilePreview: handleUseFilePreview, onClearConsole: handleClearConsole, onPreviewConsoleEvent: appendConsoleEntry, onSelectionChange: setEditorSelection, onDiagnosticsChange: setEditorDiagnostics }), _jsx("input", { ref: filePickerRef, type: "file", onChange: handlePickedFileChange, style: { display: "none" } }), _jsx("input", { ref: folderPickerRef, type: "file", multiple: true, onChange: handlePickedFolderChange, style: { display: "none" } }), _jsx("input", { ref: attachmentFilePickerRef, type: "file", multiple: true, onChange: handleAttachmentFileChange, style: { display: "none" } }), _jsx("input", { ref: attachmentImagePickerRef, type: "file", accept: "image/*", multiple: true, onChange: handleAttachmentImageChange, style: { display: "none" } })] })] }), workflowRailOpen && agentWorkflows.length > 0 ? (_jsx(AgentWorkflowRail, { workflows: agentWorkflows, onClose: () => setWorkflowRailOpen(false), onDecision: handleAgentDecision })) : null] }), _jsx(SketchBoard, { open: sketchBoardOpen, value: sketchBoard, onChange: setSketchBoard, onNotesChange: () => {
                     // sketch note chips are derived from board state in the shell
                 }, onClose: () => setSketchBoardOpen(false) }), currentDiff ? (_jsx("div", { style: { position: "fixed", inset: 0, background: "var(--builder-overlay)", backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)", zIndex: 200, display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }, children: _jsxs("div", { style: { width: "min(1100px, 96%)", height: "min(80vh, 820px)", background: "var(--bg-elevated)", border: "1px solid var(--builder-border)", borderRadius: 24, display: "flex", flexDirection: "column", overflow: "hidden", boxShadow: "var(--shadow-lg)" }, children: [_jsxs("div", { style: { padding: "10px 14px", borderBottom: "1px solid var(--builder-border)", display: "flex", alignItems: "center", justifyContent: "space-between", fontFamily: "'SF Mono','JetBrains Mono',monospace", fontSize: 10, letterSpacing: "0.08em", color: "var(--accent-strong)" }, children: [_jsx("span", { children: "REVIEW AI CHANGES" }), _jsx("span", { style: { color: "var(--builder-muted)" }, children: currentDiff.file })] }), _jsx("div", { style: { flex: 1, minHeight: 0 }, children: _jsx(DiffEditor, { height: "100%", original: currentDiff.before, modified: currentDiff.after, language: monacoLang(fileExt(currentDiff.file)), theme: tokens.diffTheme, options: {
                                     readOnly: true,

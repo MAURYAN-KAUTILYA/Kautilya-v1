@@ -9,7 +9,7 @@ interface ActiveFileState {
 
 interface ConsoleLine {
   id: number;
-  source: "runtime" | "preview" | "system";
+  source: "runtime" | "preview" | "system" | "agent";
   level: "log" | "info" | "warn" | "error";
   text: string;
   timestamp: number;

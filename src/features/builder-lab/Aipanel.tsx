@@ -46,6 +46,13 @@ interface ApiKeyInfo {
   tier?: string;
 }
 
+interface CliProfile {
+  agentExecutionMode: "cli_first" | "direct_model";
+  cliApprovalMode: "safe" | "balanced" | "high";
+  runtimeTarget: "local" | "sandbox" | "dual";
+  commandBudget: number;
+}
+
 type ParallelAgentKey = "webResearch" | "designInspiration";
 type ParallelAgentStatus =
   | "idle"
@@ -96,6 +103,8 @@ interface AIPanelProps {
   onAddDraftCommand: (name: string) => void;
   onRemoveDraftCommand: (name: string) => void;
   onClose: () => void;
+  cliProfile: CliProfile;
+  onCliProfileChange: (patch: Partial<CliProfile>) => void | Promise<void>;
 }
 
 /* ─── Constants ─── */
@@ -414,6 +423,8 @@ export default function AIPanel({
   onAddDraftCommand,
   onRemoveDraftCommand,
   onClose: _onClose,
+  cliProfile,
+  onCliProfileChange,
 }: AIPanelProps) {
   /* ─── State ─── */
   const [modelMenuOpen, setModelMenuOpen] = useState(false);
@@ -473,6 +484,9 @@ export default function AIPanel({
   const activeSpotlightId = (modelSpotlight ?? variant) as keyof typeof MODEL_SPOTLIGHTS;
   const spotlightData = MODEL_SPOTLIGHTS[activeSpotlightId] ?? MODEL_SPOTLIGHTS["812"];
   const spotlightVariant = VARIANTS.find(v => v.id === activeSpotlightId) ?? selectedVariant;
+  const applyCliProfile = (patch: Partial<CliProfile>) => {
+    void onCliProfileChange(patch);
+  };
   const parallelStatusLabel = (statusValue: ParallelAgentStatus) => ({
     idle: "",
     requested: "requested",
@@ -554,6 +568,95 @@ export default function AIPanel({
             <IEdit />
           </IconBtn>
         </div>
+      </div>
+
+      <div style={{
+        padding: "8px 14px",
+        borderBottom: `1px solid ${T.border}`,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "space-between",
+        gap: 8,
+        fontFamily: T.mono,
+        fontSize: 9.5,
+        letterSpacing: "0.08em",
+        color: T.textTer,
+        textTransform: "uppercase",
+      }}>
+        <span>
+          CLI {cliProfile.agentExecutionMode} • {cliProfile.cliApprovalMode} • {cliProfile.runtimeTarget}
+        </span>
+        <span>Budget {cliProfile.commandBudget}</span>
+      </div>
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+          gap: 8,
+          padding: "10px 14px 12px",
+          borderBottom: `1px solid ${T.border}`,
+          background: "linear-gradient(180deg, rgba(var(--accent-rgb), 0.06) 0%, rgba(0,0,0,0) 100%)",
+        }}
+      >
+        <label style={{ display: "grid", gap: 6 }}>
+          <span style={{ fontFamily: T.mono, fontSize: 8.5, color: T.textTer, letterSpacing: "0.08em", textTransform: "uppercase" }}>
+            Execution
+          </span>
+          <select
+            value={cliProfile.agentExecutionMode}
+            onChange={(event) => applyCliProfile({ agentExecutionMode: event.target.value as CliProfile["agentExecutionMode"] })}
+            style={{ background: T.bgElevated, border: `1px solid ${T.border}`, color: T.text, borderRadius: 10, padding: "8px 10px", fontSize: 12, fontFamily: T.mono }}
+          >
+            <option value="cli_first">CLI First</option>
+            <option value="direct_model">Direct Model</option>
+          </select>
+        </label>
+
+        <label style={{ display: "grid", gap: 6 }}>
+          <span style={{ fontFamily: T.mono, fontSize: 8.5, color: T.textTer, letterSpacing: "0.08em", textTransform: "uppercase" }}>
+            Approval
+          </span>
+          <select
+            value={cliProfile.cliApprovalMode}
+            onChange={(event) => applyCliProfile({ cliApprovalMode: event.target.value as CliProfile["cliApprovalMode"] })}
+            style={{ background: T.bgElevated, border: `1px solid ${T.border}`, color: T.text, borderRadius: 10, padding: "8px 10px", fontSize: 12, fontFamily: T.mono }}
+          >
+            <option value="safe">Safe</option>
+            <option value="balanced">Balanced</option>
+            <option value="high">High</option>
+          </select>
+        </label>
+
+        <label style={{ display: "grid", gap: 6 }}>
+          <span style={{ fontFamily: T.mono, fontSize: 8.5, color: T.textTer, letterSpacing: "0.08em", textTransform: "uppercase" }}>
+            Runtime
+          </span>
+          <select
+            value={cliProfile.runtimeTarget}
+            onChange={(event) => applyCliProfile({ runtimeTarget: event.target.value as CliProfile["runtimeTarget"] })}
+            style={{ background: T.bgElevated, border: `1px solid ${T.border}`, color: T.text, borderRadius: 10, padding: "8px 10px", fontSize: 12, fontFamily: T.mono }}
+          >
+            <option value="local">Local First</option>
+            <option value="sandbox">Sandbox</option>
+            <option value="dual">Dual</option>
+          </select>
+        </label>
+
+        <label style={{ display: "grid", gap: 6 }}>
+          <span style={{ fontFamily: T.mono, fontSize: 8.5, color: T.textTer, letterSpacing: "0.08em", textTransform: "uppercase" }}>
+            Command Budget
+          </span>
+          <select
+            value={String(cliProfile.commandBudget)}
+            onChange={(event) => applyCliProfile({ commandBudget: Math.max(1, Number(event.target.value) || 8) })}
+            style={{ background: T.bgElevated, border: `1px solid ${T.border}`, color: T.text, borderRadius: 10, padding: "8px 10px", fontSize: 12, fontFamily: T.mono }}
+          >
+            <option value="4">4 actions</option>
+            <option value="8">8 actions</option>
+            <option value="12">12 actions</option>
+            <option value="16">16 actions</option>
+          </select>
+        </label>
       </div>
 
       {/* ═══ MESSAGES / CONTENT ═══ */}
