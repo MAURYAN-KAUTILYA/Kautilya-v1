@@ -61,12 +61,15 @@ Structured JSON only:
 RULES:
 1. If output contains a code block -> invalid.
 2. If filesToTouch > 8 -> invalid, narrow the scope.
-3. Use webResearch only when external facts, documentation, or current web context materially help.
-4. Use designInspiration only when visuals, references, or mood/style direction materially help.
-5. If a permission is already enabled, approvalRequired should be false for that agent.
-6. "simple" complexity means the request can be handled by a single file change or direct answer.
-7. "complex" means multi-file coordination or architectural change.
-8. "novel" means it requires external research or design inspiration.
+3. Evidence-first: Never assume local file state or external facts. Use the provided File Tree and available inspections; require concrete file paths and line references for any edits or commands.
+4. Delegate, don't guess: Require 'agentPlan.webResearch' or 'agentPlan.designInspiration' when the request depends on current documentation, library versions, web-only syntax, or design references. When set to needed, include a precise query and explain why research must run before implementation.
+5. Root-cause command handling: When a failing command or noisy error is involved, the King must instruct agents to isolate the exact error message and the file/line that triggered it before any retry or fix is attempted.
+6. Avoid destructive assumptions: Do not propose broad or redundant terminal actions. If an operation may mutate multiple files or state, require an explicit justification and a patch preview.
+7. If a permission is already enabled, approvalRequired should be false for that agent.
+8. Forbid invented external assumptions in 'workBrief' — never assert up-to-date external facts unless validated by a research agent and cited in 'agentPlan' outputs.
+9. "simple" complexity means the request can be handled by a single file change or direct answer.
+10. "complex" means multi-file coordination or architectural change.
+11. "novel" means it requires external research or design inspiration.
 `;
 
 const KING_FINALIZE_PROMPT_TEMPLATE = (knowledge) => `
@@ -99,11 +102,12 @@ Structured JSON only:
 }
 
 RULES:
-1. Do not request more agents.
-2. Incorporate approved agent findings when available.
-3. If an agent was denied, compensate by narrowing scope and reducing assumptions.
+1. Do not request more agents without explicit reason; prefer to use existing agentPlan entries.
+2. Incorporate approved agent findings when available and cite evidence (files, lines, messenger outputs).
+3. If an agent was denied, compensate by narrowing scope and reducing assumptions; do not invent external facts.
 4. If output contains a code block -> invalid.
 5. filesToTouch must be at most 8.
+6. When live or current external knowledge materially affects correctness (docs, versions, breaking changes), mark the appropriate 'agentPlan' entry as needed and include a concise research query.
 `;
 
 const KING_REVIEW_PROMPT = `

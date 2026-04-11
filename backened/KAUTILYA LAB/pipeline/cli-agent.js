@@ -327,6 +327,9 @@ export async function runCliAgent({
     const planPrompt = [
       'Return JSON only with a short plan.',
       'Schema: {"plan":["step 1","step 2","step 3"]}',
+      'Inspection-first: Begin by listing the minimal search/read/diagnostic steps required to verify repo state before any run_command or edit.',
+      'Delegation rule: If current external docs, library versions, or web-only behavior are required, include a research step using `research` (via Messenger) immediately.',
+      'Failure handling: If the plan may run commands that could fail noisily, include at least one diagnostic step to capture exact error/line before retry or edit.',
       'Keep plan short and tool-first.',
     ].join('\n');
 

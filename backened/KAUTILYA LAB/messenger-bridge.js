@@ -74,6 +74,18 @@ export async function summonMessenger(query, options = {}) {
     throw new Error('Messenger query is required.');
   }
 
+  // Mock mode for local simulation/testing
+  if (process.env.KAUTILYA_MOCK_MESSENGER === '1') {
+    const mock = {
+      research: `Mocked research results for: ${trimmedQuery}`,
+      sources: [{ title: 'Example', url: 'https://example.com' }],
+      screenshotPaths: [],
+      designRefs: [],
+      confidence: 0.9,
+    };
+    return normalizeMessengerResult(mock, trimmedQuery, '');
+  }
+
   const scriptPath = options.scriptPath || DEFAULT_MESSENGER_SCRIPT;
   const timeoutMs = Math.max(5_000, Number(options.timeoutMs || DEFAULT_TIMEOUT_MS));
   const wslCommand = options.command || 'wsl';
