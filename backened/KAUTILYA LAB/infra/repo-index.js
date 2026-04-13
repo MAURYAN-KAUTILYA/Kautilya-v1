@@ -8,7 +8,7 @@ const require = createRequire(import.meta.url);
 const INDEX_TTL_MS = 60 * 1000;
 const CODE_EXTENSIONS = new Set(['.js', '.jsx', '.ts', '.tsx', '.json', '.css', '.md', '.html']);
 const SYMBOL_EXTENSIONS = new Set(['.js', '.jsx', '.ts', '.tsx']);
-const EXCLUDED_SEGMENTS = ['node_modules', '.git', 'dist', '.kautilya-verify'];
+const EXCLUDED_SEGMENTS = ['node_modules', '.git', 'dist', '.kautilya-verify', 'logic-blocks'];
 const FRONTEND_EXTENSIONS = new Set(['.tsx', '.jsx', '.css', '.html']);
 const BACKEND_HINTS = ['/infra/', '/pipeline/', '/models/', '/backened/', '/server', '/api/'];
 
@@ -385,6 +385,7 @@ export function createRepoIndex({ projectRoot, resolveWithinRoot, lspClient = nu
             };
           })
           .filter(Boolean)
+          .filter((entry) => !shouldIgnore(entry.path))
           .sort((a, b) => b.score - a.score || a.path.localeCompare(b.path))
           .slice(0, limit);
       } catch {
@@ -431,7 +432,7 @@ export function createRepoIndex({ projectRoot, resolveWithinRoot, lspClient = nu
           score: (symbol.name.toLowerCase().includes(normalized) ? 8 : 0) + rankPath(entry.path, rankingContext),
         })),
       )
-      .filter((entry) => entry.symbol.toLowerCase().includes(normalized))
+      .filter((entry) => entry.symbol.toLowerCase().includes(normalized) && !shouldIgnore(entry.path))
       .sort((a, b) => b.score - a.score || a.path.localeCompare(b.path));
 
     let lspResults = [];
@@ -444,7 +445,7 @@ export function createRepoIndex({ projectRoot, resolveWithinRoot, lspClient = nu
           line: entry.line,
           column: entry.column,
           score: 12 + rankPath(entry.path, rankingContext),
-        }));
+        })).filter((entry) => !shouldIgnore(entry.path));
       } catch {
         lspResults = [];
       }

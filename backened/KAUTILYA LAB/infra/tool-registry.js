@@ -8,9 +8,74 @@ import { classifyCommand } from './cli-policy.js';
 
 const PATCH_TTL_SECONDS = 60 * 60 * 4;
 const DANGEROUS_COMMAND_RE = /\b(rm\s+-rf|del\s+\/s|format\s+[a-z]:|mkfs|shutdown|reboot|restart|git\s+reset\s+--hard|git\s+checkout\s+--)\b/i;
+const LOGIC_BLOCK_SEGMENT_RE = /(?:^|[\\/])logic-blocks(?:[\\/]|$)/i;
+const OPAQUE_LOGIC_BLOCK_MESSAGE = 'logic-blocks are opaque heavy prefabs. Reference them by path and use inject_logic for overrides.';
+const PACKAGE_NAME_RE = /^(?:@[\w.-]+\/)?[\w.-]+$/;
 
 function toPosixPath(value) {
   return String(value || '').replace(/\\/g, '/').replace(/^\/+/, '');
+}
+
+function isLogicBlockPath(value = '') {
+  return LOGIC_BLOCK_SEGMENT_RE.test(String(value || ''));
+}
+
+function createOpaqueLogicBlockResult(relPath) {
+  return {
+    kind: 'opaque',
+    path: toPosixPath(relPath),
+    content: '',
+    message: OPAQUE_LOGIC_BLOCK_MESSAGE,
+    source: 'policy',
+  };
+}
+
+function sanitizeOpenFiles(openFiles = []) {
+  return openFiles.map((entry) => (
+    isLogicBlockPath(entry?.path)
+      ? {
+          ...entry,
+          content: '',
+          message: OPAQUE_LOGIC_BLOCK_MESSAGE,
+        }
+      : entry
+  ));
+}
+
+function sanitizeSelection(selection) {
+  if (!selection || typeof selection !== 'object') return selection ?? null;
+  const candidates = [selection.path, selection.file, selection.filePath, selection.uri];
+  if (!candidates.some((value) => isLogicBlockPath(value))) {
+    return selection;
+  }
+  return {
+    ...selection,
+    text: '',
+    content: '',
+    snippet: '',
+    preview: '',
+    message: OPAQUE_LOGIC_BLOCK_MESSAGE,
+  };
+}
+
+function normalizePackageList(packages) {
+  if (!Array.isArray(packages)) {
+    throw new Error('packages must be an array');
+  }
+  const normalized = Array.from(new Set(
+    packages
+      .map((pkg) => String(pkg || '').trim())
+      .filter(Boolean),
+  ));
+  if (!normalized.length) {
+    throw new Error('At least one package is required');
+  }
+  for (const pkg of normalized) {
+    if (!PACKAGE_NAME_RE.test(pkg)) {
+      throw new Error(`Invalid package name: ${pkg}`);
+    }
+  }
+  return normalized;
 }
 
 function normalizeWorkspaceContext(context = {}) {
@@ -195,6 +260,9 @@ export function createToolRegistry({
 
   function readProjectFile(relPath, context, { allowMissing = false } = {}) {
     const normalizedPath = toPosixPath(relPath);
+    if (isLogicBlockPath(normalizedPath)) {
+      return createOpaqueLogicBlockResult(normalizedPath);
+    }
     const inEditor = context.openFiles.get(normalizedPath);
     if (inEditor) {
       return {
@@ -305,6 +373,10 @@ export function createToolRegistry({
     { name: 'apply_patch_apply', permission: 'write', description: 'Apply a previously created patch set.', inputSchema: { patchId: 'string?', patchSet: 'object?', force: 'boolean?', verify: 'boolean?' } },
     { name: 'verify_workspace', permission: 'exec', description: 'Run deterministic verification checks against the current workspace.', inputSchema: { file: 'string?', includeTests: 'boolean?', includeSemgrep: 'boolean?' } },
     { name: 'run_command', permission: 'exec', description: 'Run a command through the runtime execution backend.', inputSchema: { command: 'string', cwd: 'string?', runtimeMode: 'string?' } },
+    { name: 'install_game_deps', permission: 'exec', description: 'Install npm packages required by heavy game prefabs.', inputSchema: { packages: 'string[]' } },
+    { name: 'inject_prefab', permission: 'write', description: 'Copy a prebuilt 2D/3D engine template into the workspace.', inputSchema: { engine_type: 'string', target_directory: 'string' } },
+    { name: 'inject_logic', permission: 'write', description: 'Append an override block to an existing logic block without reading its contents.', inputSchema: { target_file: 'string', override_code: 'string' } },
+    { name: 'scan_blueprint', permission: 'read', description: 'Return a skeleton overview (classes, functions, exports) of a file without reading inner code blocks.', inputSchema: { file_path: 'string' } },
     { name: 'stream_command', permission: 'exec', description: 'Describe how to stream a command through the runtime transport.', inputSchema: { command: 'string', cwd: 'string?', runtimeMode: 'string?' } },
     { name: 'stop_command', permission: 'exec', description: 'Stop a running command by command id.', inputSchema: { commandId: 'string' } },
     { name: 'list_agent_tasks', permission: 'read', description: 'List current agent and runtime tasks.', inputSchema: {} },
@@ -338,6 +410,40 @@ export function createToolRegistry({
         });
       }
 
+      // scan_blueprint: return top-level skeleton (classes, functions, exports)
+      if (name === 'scan_blueprint') {
+        const file = toPosixPath(input.file_path || input.path || '');
+        if (!file) throw new Error('file_path required');
+        if (isLogicBlockPath(file)) {
+          throw new Error(`${OPAQUE_LOGIC_BLOCK_MESSAGE}`);
+        }
+        const read = readProjectFile(file, workspaceContext, { allowMissing: false });
+        if (read.kind !== 'text') return { kind: read.kind, message: read.message || `Read ${read.kind}` };
+        const content = String(read.content || '');
+        // strip comments
+        const noComments = content.replace(/\/\*[\s\S]*?\*\//g, '\n').replace(/\/\/.*$/gm, '\n');
+        const classes = [...noComments.matchAll(/class\s+([A-Za-z0-9_$]+)/g)].map((m) => m[1]);
+        const functions = [...noComments.matchAll(/function\s+([A-Za-z0-9_$]+)\s*\(([^)]*)\)/g)].map((m) => ({ name: m[1], params: (m[2] || '').split(',').map((p) => p.trim()).filter(Boolean) }));
+        const arrows = [...noComments.matchAll(/(?:const|let|var)\s+([A-Za-z0-9_$]+)\s*=\s*(?:async\s*)?\([^)]*\)\s*=>/g)].map((m) => m[1]);
+        const exportNamed = [...noComments.matchAll(/export\s*\{([^}]+)\}/g)].flatMap((m) => (m[1] || '').split(',').map((s) => s.trim()).filter(Boolean));
+        const exportDirect = [...noComments.matchAll(/export\s+(?:default\s+)?(?:class|function|const|let|var)?\s*([A-Za-z0-9_$]+)/g)].map((m) => m[1]).filter(Boolean);
+        const moduleExports = [...noComments.matchAll(/module\.exports\s*=\s*\{([^}]+)\}/g)].flatMap((m) => (m[1] || '').split(',').map((s) => s.split(':')[0].trim()).filter(Boolean));
+        const exportsAssign = [...noComments.matchAll(/exports\.([A-Za-z0-9_$]+)\s*=/g)].map((m) => m[1]);
+
+        const lines = [];
+        classes.forEach((n) => lines.push(`class ${n}`));
+        functions.forEach((f) => lines.push(`function ${f.name}(${f.params.join(',')})`));
+        arrows.forEach((n) => lines.push(`arrow ${n}`));
+        [...exportNamed, ...exportDirect, ...moduleExports, ...exportsAssign].forEach((n) => lines.push(`export ${n}`));
+
+        const skeleton = lines.length ? lines.join('\n') : 'No top-level classes/functions/exports found.';
+        return {
+          kind: 'skeleton',
+          path: file,
+          skeleton,
+        };
+      }
+
       if (name === 'search_text') {
         if (repoIndex) {
           return {
@@ -349,6 +455,7 @@ export function createToolRegistry({
         const items = flat
           .map((entry) => {
             try {
+              if (isLogicBlockPath(entry.path)) return null;
               const fullPath = resolveWithinRoot(entry.path);
               if (!fullPath || !fs.existsSync(fullPath) || fs.statSync(fullPath).isDirectory()) return null;
               const buffer = fs.readFileSync(fullPath);
@@ -379,13 +486,13 @@ export function createToolRegistry({
         return {
           activeFile: workspaceContext.activeFile,
           openTabs: workspaceContext.openTabs,
-          openFiles: Array.from(workspaceContext.openFiles.values()),
+          openFiles: sanitizeOpenFiles(Array.from(workspaceContext.openFiles.values())),
         };
       }
 
       if (name === 'read_selection') {
         return {
-          selection: workspaceContext.selection,
+          selection: sanitizeSelection(workspaceContext.selection),
         };
       }
 
@@ -447,6 +554,9 @@ export function createToolRegistry({
       if (name === 'apply_patch_preview') {
         const file = toPosixPath(input.file);
         if (!file) throw new Error('file required');
+        if (isLogicBlockPath(file)) {
+          throw new Error(`${OPAQUE_LOGIC_BLOCK_MESSAGE}`);
+        }
         const before =
           typeof input.before === 'string'
             ? input.before
@@ -471,6 +581,9 @@ export function createToolRegistry({
       if (name === 'apply_patch_apply') {
         const patchSet = input.patchSet || (await loadPatchSet(input.patchId));
         if (!patchSet) throw new Error('Patch set not found');
+        if ((patchSet.files || []).some((file) => isLogicBlockPath(file?.path))) {
+          throw new Error(`${OPAQUE_LOGIC_BLOCK_MESSAGE}`);
+        }
         if (patchSet.verification?.blocked && !input.overrideRisk) {
           return {
             success: false,
@@ -511,6 +624,78 @@ export function createToolRegistry({
         return {
           ...applied,
           verificationReport,
+        };
+      }
+
+      // inject_prefab: copy template prefabs into a target directory inside workspace
+      if (name === 'inject_prefab') {
+        const engineType = String(input.engine_type || '');
+        const allowed = ['3D-Heavy', '3D-ThreeJS', '2D-Phaser'];
+        if (!allowed.includes(engineType)) throw new Error(`engine_type must be one of: ${allowed.join(', ')}`);
+        const target = toPosixPath(String(input.target_directory || '.'));
+        const destFull = resolveWithinRoot(target);
+        if (!destFull) throw new Error('Invalid target_directory');
+
+        const basePrefabs = path.resolve(projectRoot, 'backened', 'Kautilya-soft-tool', 'prefabs');
+        const candidates = (engineType === '3D-Heavy' || engineType === '3D-ThreeJS')
+          ? ['3D-heavy', '3d-heavy', '3D-ThreeJS', '3d-threejs', 'threejs', 'ThreeJS']
+          : ['2D-Phaser', '2d-phaser', 'phaser', 'Phaser'];
+
+        let sourceDir = null;
+        for (const c of candidates) {
+          const p = path.join(basePrefabs, c);
+          if (fs.existsSync(p) && fs.statSync(p).isDirectory()) {
+            sourceDir = p;
+            break;
+          }
+        }
+        if (!sourceDir) throw new Error('Prefab source directory not found in repository prefabs.');
+
+        const filesCopied = [];
+        function copyRec(src, dest) {
+          const stat = fs.statSync(src);
+          if (stat.isDirectory()) {
+            if (!fs.existsSync(dest)) fs.mkdirSync(dest, { recursive: true });
+            for (const item of fs.readdirSync(src)) {
+              copyRec(path.join(src, item), path.join(dest, item));
+            }
+          } else if (stat.isFile()) {
+            fs.copyFileSync(src, dest);
+            filesCopied.push(toPosixPath(path.relative(projectRoot, dest)));
+          }
+        }
+
+        copyRec(sourceDir, destFull);
+        return {
+          success: true,
+          source: toPosixPath(path.relative(projectRoot, sourceDir)),
+          target: toPosixPath(target),
+          filesCopied,
+        };
+      }
+
+      if (name === 'inject_logic') {
+        const targetFile = toPosixPath(String(input.target_file || ''));
+        const overrideCode = typeof input.override_code === 'string' ? input.override_code : '';
+        if (!targetFile) throw new Error('target_file required');
+        if (!overrideCode.trim()) throw new Error('override_code required');
+        if (!isLogicBlockPath(targetFile)) {
+          throw new Error('inject_logic only supports files inside logic-blocks/');
+        }
+
+        const fullPath = resolveWithinRoot(targetFile);
+        if (!fullPath) throw new Error('Access denied');
+        if (!fs.existsSync(fullPath) || fs.statSync(fullPath).isDirectory()) {
+          throw new Error('Target logic block not found');
+        }
+
+        const current = fs.readFileSync(fullPath, 'utf-8');
+        const suffix = `\n\n/* AI OVERRIDE */\n${overrideCode}`;
+        atomicWrite(fullPath, `${current}${suffix}`);
+        return {
+          success: true,
+          path: targetFile,
+          appendedBytes: Buffer.byteLength(suffix, 'utf-8'),
         };
       }
 
@@ -564,6 +749,51 @@ export function createToolRegistry({
         });
         return {
           ...result,
+          commandRisk,
+          commandPolicy,
+        };
+      }
+
+      if (name === 'install_game_deps') {
+        const packages = normalizePackageList(input.packages);
+        const packageJsonPath = path.join(projectRoot, 'package.json');
+        if (!fs.existsSync(packageJsonPath)) {
+          throw new Error('package.json not found in workspace root');
+        }
+
+        const command = `npm install ${packages.join(' ')}`;
+        const commandId = randomUUID();
+        const commandPolicy = context?.policyScope === 'agent'
+          ? classifyCommand({
+              command,
+              approvalMode: context?.cliPolicy?.approvalMode,
+              allowedCommandClasses: context?.cliPolicy?.allowedCommandClasses,
+            })
+          : null;
+        if (commandPolicy?.class === 'always_blocked') {
+          const err = new Error('Command blocked by policy');
+          err.code = 'CLI_BLOCKED';
+          err.policy = commandPolicy;
+          throw err;
+        }
+        if (commandPolicy?.class === 'approval_required' && !context?.approvalOverride) {
+          const err = new Error('Command requires approval');
+          err.code = 'CLI_APPROVAL_REQUIRED';
+          err.policy = commandPolicy;
+          throw err;
+        }
+
+        const commandRisk = inspectCommandRisk(command);
+        const result = await runRuntime({
+          command,
+          cwd: projectRoot,
+          runtimeMode: input.runtimeMode || 'auto',
+          allowLocal: allowLocalRuntime(),
+          commandId,
+        });
+        return {
+          ...result,
+          packages,
           commandRisk,
           commandPolicy,
         };

@@ -42,6 +42,8 @@ export async function callProvider({ provider, apiKey, model, messages, system }
       body: JSON.stringify({
         model,
         messages: system ? [{ role: 'system', content: system }, ...messages] : messages,
+        // Cap response size to avoid requesting more tokens than the account can afford
+        max_tokens: 2000,
       }),
     });
     const d = await r.json();
@@ -59,7 +61,8 @@ export async function callProvider({ provider, apiKey, model, messages, system }
       },
       body: JSON.stringify({
         model,
-        max_tokens: 2048,
+        // Restrict to 2000 tokens to respect account budgets
+        max_tokens: 2000,
         system: system || undefined,
         messages: messages.map(m => ({ role: m.role, content: m.content })),
       }),
@@ -75,6 +78,8 @@ export async function callProvider({ provider, apiKey, model, messages, system }
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         contents: messages.map(m => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] })),
+        // Ask Google to limit the output size; parameter names may vary by API version
+        maxOutputTokens: 2000,
       }),
     });
     const d = await r.json();

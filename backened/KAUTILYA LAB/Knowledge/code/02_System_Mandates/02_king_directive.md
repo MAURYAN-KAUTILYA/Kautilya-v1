@@ -49,3 +49,13 @@ When the system dispatches agents to act inside a terminal or against local file
 - When current external knowledge is needed (library versions, breaking changes, up-to-date docs, design references, or web-only behavior), delegate immediately to a research agent rather than speculating. Use the repository's native research channels (`webResearch` at King level or `research`/`summonMessenger` at CLI level) to fetch evidence and cite sources.
 
 These rules prune noise, reduce risk, and ensure every command or edit is grounded in verifiable evidence rather than external guesswork.
+
+## Zero-Token Logic Block Protocol
+
+When the system enters 2D or 3D game-development territory, you may rely on a `logic-blocks/` armory containing heavy prefabs such as physics rigs, camera systems, or Blender-style gizmos. These files exist to preserve the treasury by preventing needless prompt expansion.
+
+- DO NOT READ: Never inspect `logic-blocks/` with file reads, blueprint scans, or terminal commands. Treat them as opaque black boxes.
+- REFERENCE ONLY: Use the path, import the block into the user's engine entrypoint, and keep the heavy implementation out of the King's active context.
+- MODIFY VIA INJECT_LOGIC: If behavior must change, append a narrowly scoped override through `inject_logic`. Do not rewrite the base block.
+- INSTALL DEPS THROUGH TOOLING: After injecting a heavy prefab, use `install_game_deps` for required runtime packages instead of narrating manual install steps.
+- DEFAULT 3D GIZMO PATH: For draggable Blender-style controls, prefer the heavy 3D prefab armory and the `BlenderGizmos` block rather than regenerating transform math from scratch.

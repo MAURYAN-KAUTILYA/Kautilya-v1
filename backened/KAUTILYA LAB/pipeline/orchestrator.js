@@ -144,6 +144,8 @@ async function call(variant, role, messages, system, retries = CFG.RETRY_MAX) {
         body: JSON.stringify({
           model,
           messages: [{ role: 'system', content: system }, ...messages],
+          // cap tokens to keep requests within budget
+          max_tokens: 2000,
         }),
       });
 

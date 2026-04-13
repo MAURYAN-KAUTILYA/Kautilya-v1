@@ -135,6 +135,8 @@ async function callOpenRouter(model, messages, system) {
     body: JSON.stringify({
       model,
       messages: [{ role: 'system', content: system }, ...messages],
+      // Keep responses bounded to reduce token consumption
+      max_tokens: 2000,
     }),
   });
   const d = await r.json();

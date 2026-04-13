@@ -173,6 +173,8 @@ async function callOpenRouter(model, messages, system) {
     body: JSON.stringify({
       model,
       messages: [{ role: 'system', content: system }, ...messages],
+      // Bound response length to reduce token usage
+      max_tokens: 2000,
       response_format: { type: 'json_object' },
     }),
   });

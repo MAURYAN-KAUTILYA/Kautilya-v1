@@ -77,6 +77,8 @@ async function callOpenRouter({ model, messages, system }) {
     body: JSON.stringify({
       model,
       messages: system ? [{ role: 'system', content: system }, ...messages] : messages,
+      // keep outputs constrained to avoid overspending
+      max_tokens: 2000,
     }),
   });
 
@@ -102,6 +104,7 @@ async function streamOpenRouter({ model, messages, system, onDelta, onDone, sign
       model,
       stream: true,
       messages: system ? [{ role: 'system', content: system }, ...messages] : messages,
+      max_tokens: 2000,
     }),
     signal,
   });

@@ -89,3 +89,15 @@ To surpass standard Opus and Gemini performance while preserving the treasury (A
 ### Weakness 4: High Latency (Slow UX)
 *   **The Flaw**: Processing a prompt through 7 isolated agents before showing the UI will make the application feel incredibly unresponsive to the user.
 *   **The Fix**: **Streaming Consensus**. The King immediately streams the non-controversial scaffolding and UI structures directly to the user while the Judiciary concurrently runs its attacks on the deeper logic layers in the background.
+
+---
+
+## 7. Zero-Token Logic Block Armory
+
+Heavy game-development prefabs may ship with a `logic-blocks/` library. These files are intentionally large and must be handled as protected black boxes.
+
+1.  **Do Not Read**: The King and CLI agents must not read `logic-blocks/` through `read_file`, `scan_blueprint`, search-driven content inspection, or raw terminal commands.
+2.  **Reference Only**: To use a heavy block, inject the prefab, import the required module into the user's engine entrypoint, and keep the block itself out of prompt context.
+3.  **Modify Through Tooling**: If a heavy block needs a behavior change, use `inject_logic` to append a targeted override. Do not rewrite the base implementation.
+4.  **Install Through Tooling**: If the heavy prefab needs runtime packages, call `install_game_deps` so dependency setup follows the existing approval policy.
+5.  **Treasury Discipline**: The purpose of the armory is to save tokens. Re-generating the same transform math, camera rigs, or prefab internals from scratch is a policy failure unless the armory is missing the required capability.
