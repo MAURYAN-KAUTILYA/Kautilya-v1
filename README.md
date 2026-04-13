@@ -2,7 +2,7 @@
 
 **The Sovereign Vibe-Coding OS**
 
-> *Strategic Software Architecture. Autonomous Execution. Absolute Cinema.*
+> *Strategic Software Architecture. Autonomous Execution. *
 
 Kautilya Code is a full-stack, multi-model developer ecosystem designed to turn a solo creator into a software empire. Inspired by the strategic brilliance of Chanakya's Arthashastra, the system moves beyond simple code generation into autonomous orchestration, self-healing production, and philosophical logic.
 
