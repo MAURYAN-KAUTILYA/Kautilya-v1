@@ -44,9 +44,11 @@ export interface SectionStat {
   detail: string;
 }
 
-export interface Testimonial {
+export interface LandingTestimonial {
   quote: string;
-  author: string;
+  name: string;
+  designation: string;
+  src: string;
 }
 
 export interface LandingCta {
@@ -74,17 +76,19 @@ export interface Doc1Content {
   ctas: LandingCta[];
   cards: HeroCard[];
   stats: SectionStat[];
-  testimonial: Testimonial;
+  testimonials: LandingTestimonial[];
   mediaPlaceholder: MediaPlaceholderContent;
 }
 
 export interface ModelCardContent {
   id: string;
-  icon: IconKey;
   name: string;
-  subtitle: string;
-  useCase: string;
-  benefits: string[];
+  image: string;
+  eyebrow: string;
+  title: string;
+  summary: string;
+  body: string;
+  footer: string;
   tribunalBadge: string;
 }
 
@@ -450,3 +454,11 @@ function resolveLandingContent(content: LandingContent): LandingContent {
 export type FeatureModalKey = keyof LandingContent["featureModals"];
 
 export const landingContent = resolveLandingContent(rawLandingContent as LandingContent);
+
+export function getTribunalModalContent() {
+  return landingContent.doc2.tribunal.modal;
+}
+
+export function getFeatureModalContent(key: FeatureModalKey) {
+  return landingContent.featureModals[key];
+}

@@ -5,12 +5,12 @@ import {
   Command,
   Globe,
   LayoutDashboard,
-  Quote,
   ShieldCheck,
   Sparkles,
   WandSparkles,
 } from "lucide-react";
 import KautilyaLogo from "@/components/KautilyaLogo";
+import CircularTestimonials from "@/components/ui/circular-testimonials";
 import { GlowCard } from "@/components/ui/spotlight-card";
 import { GetStartedButton } from "@/components/ui/get-started-button";
 import SectionWithMockup from "@/components/ui/section-with-mockup";
@@ -165,23 +165,29 @@ function ModelCard({
   return (
     <GlowCard className="intro-model-card intro-spotlight-card" customSize glowColor="purple">
       <div className="intro-model-card__top">
-        <div className="intro-model-card__icon">{resolveIcon(model.icon)}</div>
+        <span className="intro-badge">{model.name}</span>
         <button className="intro-badge-button" onClick={onOpenTribunal} type="button">
           {model.tribunalBadge}
         </button>
       </div>
 
-      <div className="intro-model-card__copy">
-        <p className="intro-card-kicker">{model.subtitle}</p>
-        <h3>{model.name}</h3>
-        <p>{model.useCase}</p>
+      <div className="intro-model-card__media">
+        <img
+          alt={model.title}
+          className="intro-model-card__image"
+          loading="lazy"
+          src={model.image}
+        />
       </div>
 
-      <ul className="intro-list">
-        {model.benefits.map((benefit) => (
-          <li key={benefit}>{benefit}</li>
-        ))}
-      </ul>
+      <div className="intro-model-card__copy">
+        <p className="intro-card-kicker">{model.eyebrow}</p>
+        <h3>{model.title}</h3>
+        <p className="intro-model-card__summary">{model.summary}</p>
+        <p>{model.body}</p>
+      </div>
+
+      <p className="intro-model-card__footer">{model.footer}</p>
     </GlowCard>
   );
 }
@@ -301,11 +307,24 @@ export function Doc1WhatIsSection({ onEntryAction }: SharedEntryProps) {
         ))}
       </div>
 
-      <GlowCard className="intro-testimonial intro-spotlight-card" customSize glowColor="orange">
-        <Quote size={20} />
-        <p>{doc1.testimonial.quote}</p>
-        <footer>{doc1.testimonial.author}</footer>
-      </GlowCard>
+      <CircularTestimonials
+        autoplay
+        className="intro-testimonial-panel intro-spotlight-card"
+        colors={{
+          name: "#F8FAFC",
+          designation: "rgba(255,255,255,0.64)",
+          testimony: "rgba(232,239,247,0.88)",
+          arrowBackground: "rgba(255,255,255,0.08)",
+          arrowForeground: "#FFF7ED",
+          arrowHoverBackground: "rgba(249,115,22,0.86)",
+        }}
+        fontSizes={{
+          name: "clamp(28px, 4vw, 42px)",
+          designation: "0.95rem",
+          quote: "1.05rem",
+        }}
+        testimonials={doc1.testimonials}
+      />
     </section>
   );
 }
@@ -562,13 +581,3 @@ export function LandingModal({
     </div>
   );
 }
-
-export function getTribunalModalContent() {
-  return landingContent.doc2.tribunal.modal;
-}
-
-export function getFeatureModalContent(key: FeatureModalKey) {
-  return landingContent.featureModals[key];
-}
-
-export { landingContent };

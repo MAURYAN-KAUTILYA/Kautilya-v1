@@ -11,11 +11,13 @@ import {
   Doc5CommunitySection,
   Doc6WalletSection,
   LandingModal,
+} from "./IntroLandingSections";
+import {
   getFeatureModalContent,
   getTribunalModalContent,
   landingContent,
-} from "./IntroLandingSections";
-import type { FeatureModalKey } from "./landing-content";
+  type FeatureModalKey,
+} from "./landing-content";
 import "./intro-cinematic.css";
 
 type IntroPhase = "symbol" | "zoom" | "reveal";
@@ -28,13 +30,14 @@ const REVEAL_STAGE_MS = 2580;
 export default function IntroPage() {
   const navigate = useNavigate();
   const prefersReducedMotion = useReducedMotion() ?? false;
-  const [phase, setPhase] = useState<IntroPhase>(prefersReducedMotion ? "reveal" : "symbol");
+  const [phase, setPhase] = useState<IntroPhase>("symbol");
   const [sessionState, setSessionState] = useState<SessionState>("checking");
   const [activeModal, setActiveModal] = useState<ActiveModal>(null);
   const originalOverflowRef = useRef({
     html: "",
     body: "",
   });
+  const displayPhase: IntroPhase = prefersReducedMotion ? "reveal" : phase;
 
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: "auto" });
@@ -53,7 +56,7 @@ export default function IntroPage() {
   }, []);
 
   useEffect(() => {
-    if (phase !== "reveal") {
+    if (displayPhase !== "reveal") {
       document.documentElement.style.overflow = "hidden";
       document.body.style.overflow = "hidden";
       return;
@@ -61,15 +64,12 @@ export default function IntroPage() {
 
     document.documentElement.style.overflow = originalOverflowRef.current.html;
     document.body.style.overflow = originalOverflowRef.current.body;
-  }, [phase]);
+  }, [displayPhase]);
 
   useEffect(() => {
     if (prefersReducedMotion) {
-      setPhase("reveal");
       return;
     }
-
-    setPhase("symbol");
 
     const zoomTimer = window.setTimeout(() => setPhase("zoom"), SYMBOL_STAGE_MS);
     const revealTimer = window.setTimeout(() => setPhase("reveal"), REVEAL_STAGE_MS);
@@ -164,7 +164,7 @@ export default function IntroPage() {
 
   return (
     <main className="intro-landing-page">
-      <Doc0HeroSection phase={phase} sessionState={sessionState} onEntryAction={handleEntryAction} />
+      <Doc0HeroSection phase={displayPhase} sessionState={sessionState} onEntryAction={handleEntryAction} />
 
       <div className="intro-landing-main">
         <Doc1WhatIsSection onEntryAction={handleEntryAction} sessionState={sessionState} />

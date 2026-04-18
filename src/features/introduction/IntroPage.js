@@ -3,20 +3,22 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useReducedMotion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/lib/supabaseClient";
-import { Doc0HeroSection, Doc1WhatIsSection, Doc2ModelsSection, Doc3IdeCliSection, Doc4DocsSection, Doc5CommunitySection, Doc6WalletSection, LandingModal, getFeatureModalContent, getTribunalModalContent, landingContent, } from "./IntroLandingSections";
+import { Doc0HeroSection, Doc1WhatIsSection, Doc2ModelsSection, Doc3IdeCliSection, Doc4DocsSection, Doc5CommunitySection, Doc6WalletSection, LandingModal, } from "./IntroLandingSections";
+import { getFeatureModalContent, getTribunalModalContent, landingContent, } from "./landing-content";
 import "./intro-cinematic.css";
 const SYMBOL_STAGE_MS = 1050;
 const REVEAL_STAGE_MS = 2580;
 export default function IntroPage() {
     const navigate = useNavigate();
     const prefersReducedMotion = useReducedMotion() ?? false;
-    const [phase, setPhase] = useState(prefersReducedMotion ? "reveal" : "symbol");
+    const [phase, setPhase] = useState("symbol");
     const [sessionState, setSessionState] = useState("checking");
     const [activeModal, setActiveModal] = useState(null);
     const originalOverflowRef = useRef({
         html: "",
         body: "",
     });
+    const displayPhase = prefersReducedMotion ? "reveal" : phase;
     useEffect(() => {
         window.scrollTo({ top: 0, left: 0, behavior: "auto" });
     }, []);
@@ -31,20 +33,18 @@ export default function IntroPage() {
         };
     }, []);
     useEffect(() => {
-        if (phase !== "reveal") {
+        if (displayPhase !== "reveal") {
             document.documentElement.style.overflow = "hidden";
             document.body.style.overflow = "hidden";
             return;
         }
         document.documentElement.style.overflow = originalOverflowRef.current.html;
         document.body.style.overflow = originalOverflowRef.current.body;
-    }, [phase]);
+    }, [displayPhase]);
     useEffect(() => {
         if (prefersReducedMotion) {
-            setPhase("reveal");
             return;
         }
-        setPhase("symbol");
         const zoomTimer = window.setTimeout(() => setPhase("zoom"), SYMBOL_STAGE_MS);
         const revealTimer = window.setTimeout(() => setPhase("reveal"), REVEAL_STAGE_MS);
         return () => {
@@ -115,5 +115,5 @@ export default function IntroPage() {
         }
         return null;
     }, [activeModal]);
-    return (_jsxs("main", { className: "intro-landing-page", children: [_jsx(Doc0HeroSection, { phase: phase, sessionState: sessionState, onEntryAction: handleEntryAction }), _jsxs("div", { className: "intro-landing-main", children: [_jsx(Doc1WhatIsSection, { onEntryAction: handleEntryAction, sessionState: sessionState }), _jsx(Doc2ModelsSection, { onOpenTribunal: handleOpenTribunal }), _jsx(Doc3IdeCliSection, {}), _jsx(Doc4DocsSection, { modalKey: "docs", onEntryAction: handleEntryAction, onOpenFeatureModal: handleOpenFeatureModal, section: landingContent.doc4, sessionState: sessionState }), _jsx(Doc5CommunitySection, { modalKey: "community", onEntryAction: handleEntryAction, onOpenFeatureModal: handleOpenFeatureModal, section: landingContent.doc5, sessionState: sessionState }), _jsx(Doc6WalletSection, { modalKey: "wallet", onEntryAction: handleEntryAction, onOpenFeatureModal: handleOpenFeatureModal, section: landingContent.doc6, sessionState: sessionState })] }), _jsx(LandingModal, { content: modalContent, modalType: activeModal, onClose: handleCloseModal, onPrimaryAction: activeModal && activeModal !== "tribunal" ? handleModalPrimaryAction : null })] }));
+    return (_jsxs("main", { className: "intro-landing-page", children: [_jsx(Doc0HeroSection, { phase: displayPhase, sessionState: sessionState, onEntryAction: handleEntryAction }), _jsxs("div", { className: "intro-landing-main", children: [_jsx(Doc1WhatIsSection, { onEntryAction: handleEntryAction, sessionState: sessionState }), _jsx(Doc2ModelsSection, { onOpenTribunal: handleOpenTribunal }), _jsx(Doc3IdeCliSection, {}), _jsx(Doc4DocsSection, { modalKey: "docs", onEntryAction: handleEntryAction, onOpenFeatureModal: handleOpenFeatureModal, section: landingContent.doc4, sessionState: sessionState }), _jsx(Doc5CommunitySection, { modalKey: "community", onEntryAction: handleEntryAction, onOpenFeatureModal: handleOpenFeatureModal, section: landingContent.doc5, sessionState: sessionState }), _jsx(Doc6WalletSection, { modalKey: "wallet", onEntryAction: handleEntryAction, onOpenFeatureModal: handleOpenFeatureModal, section: landingContent.doc6, sessionState: sessionState })] }), _jsx(LandingModal, { content: modalContent, modalType: activeModal, onClose: handleCloseModal, onPrimaryAction: activeModal && activeModal !== "tribunal" ? handleModalPrimaryAction : null })] }));
 }

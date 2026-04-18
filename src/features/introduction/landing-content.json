@@ -91,10 +91,32 @@
         "detail": "Guided by ethical review and continuous monitoring."
       }
     ],
-    "testimonial": {
-      "quote": "Kautilya Code feels like a web IDE that adapts to how I think instead of forcing me into a fixed toolchain.",
-      "author": "Early product design partner"
-    },
+    "testimonials": [
+      {
+        "quote": "Kautilya Code gives our product team a place where strategy, prompts, and implementation can stay in one calm loop instead of breaking across six tools.",
+        "name": "Anika Rao",
+        "designation": "Product Design Lead",
+        "src": "https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3"
+      },
+      {
+        "quote": "The hybrid model lanes feel deliberate. I can start lightweight, escalate into deeper build orchestration, and keep context instead of restarting the conversation.",
+        "name": "Marcus Hale",
+        "designation": "Full-Stack Engineer",
+        "src": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3"
+      },
+      {
+        "quote": "It feels less like prompting a chatbot and more like working beside an IDE that understands product constraints, safety checks, and delivery pressure.",
+        "name": "Leila Hassan",
+        "designation": "Platform PM",
+        "src": "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3"
+      },
+      {
+        "quote": "The landing promise matches the workflow. Kautilya stays fast for quick asks, but the heavier lanes actually hold up when the build gets real.",
+        "name": "Jonah Mercer",
+        "designation": "Startup Founder",
+        "src": "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3"
+      }
+    ],
     "mediaPlaceholder": {
       "eyebrow": "Hero preview",
       "accentLabel": "Adaptive build flow",
@@ -112,67 +134,46 @@
     "models": [
       {
         "id": "812",
-        "icon": "sparkles",
         "name": "812",
-        "subtitle": "Foundational Compact",
-        "useCase": "Low-latency prompts, quick completions, and assistants for UI work or small code snippets.",
-        "benefits": [
-          "Fast, cost-efficient responses for real-time interactions.",
-          "Ideal for lightweight drafting and immediate guidance.",
-          "A clean starting lane for everyday product tasks."
-        ],
+        "image": "https://i.postimg.cc/BQ1GXmbV/812.png",
+        "eyebrow": "Essential core model",
+        "title": "Introducing 812",
+        "summary": "A fast, minimal lane for quick asks, light drafting, and budget-friendly momentum.",
+        "body": "812 is intentionally lean. It is the model you reach for when you want simple execution, quick iteration, and an elegant baseline that still feels unmistakably Kautilya.",
+        "footer": "Best for lightweight prompts, rapid notes, and clean low-overhead work.",
         "tribunalBadge": "Tribunal"
       },
       {
         "id": "812hybrid",
-        "icon": "command",
         "name": "812 hybrid",
-        "subtitle": "Balanced Builder Flow",
-        "useCase": "Hybrid sessions that need builder rhythm, context, and responsive iteration without the heaviest orchestration.",
-        "benefits": [
-          "Balanced speed and oversight for longer working sessions.",
-          "Helps keep prompts, previews, and runtime connected.",
-          "Useful for steady implementation loops."
-        ],
+        "image": "https://i.postimg.cc/FRfTDnMk/812-hy.png",
+        "eyebrow": "Balanced hybrid flow",
+        "title": "Introducing 812 hybrid",
+        "summary": "The agile everyday builder that mixes live context with a lighter orchestration footprint.",
+        "body": "812 hybrid is the sweet spot for most sessions. It feels collaborative, responsive, and modern, with enough hybrid power to stay smart while still moving lightly.",
+        "footer": "Best for steady implementation, web-aware guidance, and long editing sessions that need balance over brute force.",
         "tribunalBadge": "Tribunal"
       },
       {
         "id": "812plus",
-        "icon": "layoutDashboard",
         "name": "812+",
-        "subtitle": "Enhanced Reasoning",
-        "useCase": "Complex code generation, multi-step reasoning, architectural suggestions, and stronger instruction following.",
-        "benefits": [
-          "Improved context retention for more ambitious asks.",
-          "Stronger safety priors and better instruction fidelity.",
-          "A premium lane for concentrated, higher-stakes drafting."
-        ],
+        "image": "https://i.postimg.cc/cCpCwV0P/Gemini-Generated-Image-b7qtblb7qtblb7qt.png",
+        "eyebrow": "Pure premium reasoning",
+        "title": "Introducing 812+",
+        "summary": "A focused direct model for premium answers when you want sharp thought without the heavier orchestration layer.",
+        "body": "812+ feels refined, crisp, and intentional. It is ideal for concentrated asks, premium drafting, and clean one-model sessions where speed and polish both matter.",
+        "footer": "Pipeline is not available on this model.",
         "tribunalBadge": "Tribunal"
       },
       {
         "id": "812plushybrid",
-        "icon": "wandSparkles",
         "name": "812+ hybrid",
-        "subtitle": "Flagship Hybrid Orchestration",
-        "useCase": "Deep builds, product strategy, and multi-agent style sessions where the full pipeline should stay awake.",
-        "benefits": [
-          "Pairs premium reasoning with the full build rhythm.",
-          "Best for multi-file implementation and system design.",
-          "Feels deliberate, cinematic, and high-control."
-        ],
-        "tribunalBadge": "Tribunal"
-      },
-      {
-        "id": "8xx-pro",
-        "icon": "shield",
-        "name": "8xx Pro Series",
-        "subtitle": "Scale-ready",
-        "useCase": "Large-scale application generation, advanced evaluation, and enterprise-grade orchestration tasks.",
-        "benefits": [
-          "Extended context windows for heavyweight workflows.",
-          "Higher fidelity outputs tuned for scale.",
-          "Enterprise-ready performance and governance."
-        ],
+        "image": "https://i.postimg.cc/JhMmwRpQ/Gemini-Generated-Image-q8d950q8d950q8d9.png",
+        "eyebrow": "Frontier intelligence, full pipeline",
+        "title": "Introducing 812+ hybrid",
+        "summary": "The cinematic flagship lane for deep builds, live context, and high-stakes orchestration.",
+        "body": "812+ hybrid is the most expressive Kautilya experience. It blends premium reasoning with the full pipeline rhythm, so complex work feels deliberate, calm, and astonishingly fast.",
+        "footer": "Best for multi-file implementation, product strategy, and sessions where you want the whole system awake.",
         "tribunalBadge": "Tribunal"
       }
     ],

@@ -259,3 +259,9 @@ function resolveLandingContent(content) {
     };
 }
 export const landingContent = resolveLandingContent(rawLandingContent);
+export function getTribunalModalContent() {
+    return landingContent.doc2.tribunal.modal;
+}
+export function getFeatureModalContent(key) {
+    return landingContent.featureModals[key];
+}
