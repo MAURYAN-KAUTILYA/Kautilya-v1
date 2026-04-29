@@ -91,32 +91,6 @@
         "detail": "Guided by ethical review and continuous monitoring."
       }
     ],
-    "testimonials": [
-      {
-        "quote": "Kautilya Code gives our product team a place where strategy, prompts, and implementation can stay in one calm loop instead of breaking across six tools.",
-        "name": "Anika Rao",
-        "designation": "Product Design Lead",
-        "src": "https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3"
-      },
-      {
-        "quote": "The hybrid model lanes feel deliberate. I can start lightweight, escalate into deeper build orchestration, and keep context instead of restarting the conversation.",
-        "name": "Marcus Hale",
-        "designation": "Full-Stack Engineer",
-        "src": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3"
-      },
-      {
-        "quote": "It feels less like prompting a chatbot and more like working beside an IDE that understands product constraints, safety checks, and delivery pressure.",
-        "name": "Leila Hassan",
-        "designation": "Platform PM",
-        "src": "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3"
-      },
-      {
-        "quote": "The landing promise matches the workflow. Kautilya stays fast for quick asks, but the heavier lanes actually hold up when the build gets real.",
-        "name": "Jonah Mercer",
-        "designation": "Startup Founder",
-        "src": "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3"
-      }
-    ],
     "mediaPlaceholder": {
       "eyebrow": "Hero preview",
       "accentLabel": "Adaptive build flow",

@@ -68,7 +68,7 @@ const MOCK_DIVISIONS = [
 
 const MOCK_NOTIFICATIONS = [
   { id: 1, text: "Builder session review is ready to approve.", time: "Just now", unread: true },
-  { id: 2, text: "New documentation blocks are available soon.", time: "1h ago", unread: true },
+  { id: 2, text: "Kautilya Docs planning blocks are available now.", time: "1h ago", unread: true },
   { id: 3, text: "Weekly usage summary has been refreshed.", time: "Yesterday", unread: false },
 ];
 
@@ -91,10 +91,10 @@ const PLATFORM_ITEMS = [
   {
     id: "docs",
     title: "Kautilya Docs",
-    body: "Documentation and doctrine remain visible as part of the product horizon, but the route is not live yet.",
-    cta: "Coming soon",
+    body: "Plan ideas in manuscript-style blocks, then export a Builder-ready prompt package.",
+    cta: "Open Docs",
     route: "/docs",
-    available: false,
+    available: true,
   },
   {
     id: "community",
@@ -331,11 +331,11 @@ export default function Dashboard() {
   };
 
   const navItems = [
-    { id: "home", label: "Home", icon: <LayoutDashboard size={18} />, action: () => setActiveNav("home"), available: true },
-    { id: "builder", label: "Builder", icon: <WandSparkles size={18} />, action: () => navigate("/builder"), available: true },
-    { id: "docs", label: "Docs", icon: <BookOpen size={18} />, action: () => {}, available: false },
-    { id: "community", label: "Community", icon: <Users size={18} />, action: () => {}, available: false },
-    { id: "wallet", label: "API Wallet", icon: <KeyRound size={18} />, action: () => setShowWallet(true), available: true },
+    { id: "home", label: "Home", detail: "Overview", icon: <LayoutDashboard size={18} />, action: () => setActiveNav("home"), available: true },
+    { id: "builder", label: "Builder", detail: "Open workspace", icon: <WandSparkles size={18} />, action: () => navigate("/builder"), available: true },
+    { id: "docs", label: "Docs", detail: "Drafting space", icon: <BookOpen size={18} />, action: () => navigate("/docs"), available: true },
+    { id: "community", label: "Community", detail: "Shared hub", icon: <Users size={18} />, action: () => {}, available: false },
+    { id: "wallet", label: "API Wallet", detail: "Keys and access", icon: <KeyRound size={18} />, action: () => setShowWallet(true), available: true },
   ] as const;
 
   return (
@@ -344,9 +344,9 @@ export default function Dashboard() {
       {showWallet ? <WalletModal onClose={() => setShowWallet(false)} theme={theme} /> : null}
       {showShortcuts ? <ShortcutOverlay onClose={() => setShowShortcuts(false)} theme={theme} /> : null}
 
-      <div className="dashboard-shell">
-        <aside className="apple-surface dashboard-sidebar">
-          <div className="brand-lockup">
+      <div className={`dashboard-shell${sidebarOpen ? "" : " dashboard-shell--collapsed"}`}>
+        <aside className={`apple-surface dashboard-sidebar${sidebarOpen ? "" : " dashboard-sidebar--collapsed"}`}>
+          <div className="brand-lockup dashboard-sidebar__brand">
             <div className="brand-lockup__mark" style={{ color: theme.accent }}>
               <KautilyaLogo size={26} />
             </div>
@@ -376,12 +376,19 @@ export default function Dashboard() {
                     item.action();
                     setActiveNav(item.id);
                   }}
+                  aria-disabled={!item.available}
+                  title={sidebarOpen ? undefined : item.label}
                   type="button"
                 >
-                  <span>{item.icon}</span>
-                  {sidebarOpen ? <span>{item.label}</span> : null}
+                  <span className="dashboard-nav-item__icon">{item.icon}</span>
+                  {sidebarOpen ? (
+                    <span className="dashboard-nav-item__copy">
+                      <span className="dashboard-nav-item__label">{item.label}</span>
+                      <span className="dashboard-nav-item__detail">{item.detail}</span>
+                    </span>
+                  ) : null}
                   {!item.available && sidebarOpen ? (
-                    <span className="coming-soon-badge" style={{ marginLeft: "auto", fontSize: "10px" }}>
+                    <span className="coming-soon-badge dashboard-nav-item__badge">
                       Soon
                     </span>
                   ) : null}
@@ -390,11 +397,11 @@ export default function Dashboard() {
             })}
           </div>
 
-          <div className="section-stack">
+          <div className="dashboard-sidebar__footer">
             {sidebarOpen ? (
-              <div className="apple-card" style={{ padding: 18 }}>
-                <div className="auth-inline" style={{ marginBottom: 8 }}>
-                  <span className="apple-kicker" style={{ marginBottom: 0 }}>
+              <div className="apple-card dashboard-usage-card">
+                <div className="auth-inline dashboard-usage-card__top">
+                  <span className="apple-kicker dashboard-usage-card__label">
                     Cords
                   </span>
                   <span className="brand-lockup__meta">
@@ -404,7 +411,7 @@ export default function Dashboard() {
                 <div className="dashboard-progress">
                   <span style={{ width: `${cordsPercent}%` }} />
                 </div>
-                <p className="apple-body" style={{ marginTop: 10 }}>
+                <p className="apple-body dashboard-usage-card__body">
                   {MOCK_USER.cordsTotal - MOCK_USER.cordsUsed} remaining this week.
                 </p>
               </div>
@@ -562,7 +569,7 @@ export default function Dashboard() {
             <section className="dashboard-section">
               <div>
                 <p className="apple-kicker">Platform surfaces</p>
-                <h2 className="apple-subheading">Keep the value visible, disable the routes that are not ready.</h2>
+                <h2 className="apple-subheading">Open available surfaces and keep future ones clearly marked.</h2>
               </div>
 
               <div className="dashboard-platform-grid">
@@ -614,9 +621,9 @@ export default function Dashboard() {
                   },
                   {
                     title: "Docs",
-                    body: "Visible in the roadmap, disabled until the route exists.",
-                    available: false,
-                    action: () => {},
+                    body: "Open the manuscript planning workspace.",
+                    available: true,
+                    action: () => navigate("/docs"),
                   },
                   {
                     title: "Community",

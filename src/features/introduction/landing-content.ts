@@ -44,13 +44,6 @@ export interface SectionStat {
   detail: string;
 }
 
-export interface LandingTestimonial {
-  quote: string;
-  name: string;
-  designation: string;
-  src: string;
-}
-
 export interface LandingCta {
   label: string;
   variant: CtaVariant;
@@ -76,7 +69,6 @@ export interface Doc1Content {
   ctas: LandingCta[];
   cards: HeroCard[];
   stats: SectionStat[];
-  testimonials: LandingTestimonial[];
   mediaPlaceholder: MediaPlaceholderContent;
 }
 

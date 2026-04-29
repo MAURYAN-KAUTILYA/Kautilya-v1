@@ -36,6 +36,7 @@ interface CircularTestimonialsProps {
   colors?: Colors;
   fontSizes?: FontSizes;
   className?: string;
+  ariaLabel?: string;
 }
 
 function calculateGap(width: number) {
@@ -61,6 +62,7 @@ export function CircularTestimonials({
   colors = {},
   fontSizes = {},
   className,
+  ariaLabel = "Circular showcase",
 }: CircularTestimonialsProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [hoveredButton, setHoveredButton] = useState<"prev" | "next" | null>(null);
@@ -250,7 +252,7 @@ export function CircularTestimonials({
 
   return (
     <section
-      aria-label="Testimonials"
+      aria-label={ariaLabel}
       className={cn(
         "w-full rounded-[28px] p-5 sm:p-6 lg:p-7",
         className,
@@ -332,7 +334,7 @@ export function CircularTestimonials({
 
           <div className="flex items-center gap-3 pt-2 lg:pt-0">
             <button
-              aria-label="Previous testimonial"
+              aria-label="Previous item"
               className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/12 transition-colors"
               onClick={handlePrevClick}
               onMouseEnter={() => setHoveredButton("prev")}
@@ -346,7 +348,7 @@ export function CircularTestimonials({
             </button>
 
             <button
-              aria-label="Next testimonial"
+              aria-label="Next item"
               className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/12 transition-colors"
               onClick={handleNextClick}
               onMouseEnter={() => setHoveredButton("next")}

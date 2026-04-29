@@ -21,7 +21,6 @@ import {
   type IconKey,
   type LandingCta,
   type MarketingDocContent,
-  type ModelCardContent,
 } from "./landing-content";
 
 type IntroPhase = "symbol" | "zoom" | "reveal";
@@ -155,43 +154,6 @@ function MediaPlaceholder({
   );
 }
 
-function ModelCard({
-  model,
-  onOpenTribunal,
-}: {
-  model: ModelCardContent;
-  onOpenTribunal: () => void;
-}) {
-  return (
-    <GlowCard className="intro-model-card intro-spotlight-card" customSize glowColor="purple">
-      <div className="intro-model-card__top">
-        <span className="intro-badge">{model.name}</span>
-        <button className="intro-badge-button" onClick={onOpenTribunal} type="button">
-          {model.tribunalBadge}
-        </button>
-      </div>
-
-      <div className="intro-model-card__media">
-        <img
-          alt={model.title}
-          className="intro-model-card__image"
-          loading="lazy"
-          src={model.image}
-        />
-      </div>
-
-      <div className="intro-model-card__copy">
-        <p className="intro-card-kicker">{model.eyebrow}</p>
-        <h3>{model.title}</h3>
-        <p className="intro-model-card__summary">{model.summary}</p>
-        <p>{model.body}</p>
-      </div>
-
-      <p className="intro-model-card__footer">{model.footer}</p>
-    </GlowCard>
-  );
-}
-
 export function Doc0HeroSection({ phase, sessionState, onEntryAction }: Doc0HeroSectionProps) {
   const { doc0 } = landingContent;
 
@@ -241,6 +203,12 @@ export function Doc0HeroSection({ phase, sessionState, onEntryAction }: Doc0Hero
 export function Doc1WhatIsSection({ onEntryAction }: SharedEntryProps) {
   const { doc1 } = landingContent;
   const headingId = useId();
+  const modelShowcaseItems = landingContent.doc2.models.map((model) => ({
+    quote: model.summary,
+    name: model.name,
+    designation: model.eyebrow,
+    src: model.image,
+  }));
 
   return (
     <section className="intro-doc-section intro-doc-section--hero" id={doc1.id} aria-labelledby={headingId}>
@@ -308,8 +276,9 @@ export function Doc1WhatIsSection({ onEntryAction }: SharedEntryProps) {
       </div>
 
       <CircularTestimonials
+        ariaLabel="Kautilya model carousel"
         autoplay
-        className="intro-testimonial-panel intro-spotlight-card"
+        className="intro-model-showcase-panel intro-spotlight-card"
         colors={{
           name: "#F8FAFC",
           designation: "rgba(255,255,255,0.64)",
@@ -323,7 +292,7 @@ export function Doc1WhatIsSection({ onEntryAction }: SharedEntryProps) {
           designation: "0.95rem",
           quote: "1.05rem",
         }}
-        testimonials={doc1.testimonials}
+        testimonials={modelShowcaseItems}
       />
     </section>
   );
@@ -361,12 +330,6 @@ export function Doc2ModelsSection({ onOpenTribunal }: { onOpenTribunal: () => vo
         </div>
 
         <MediaPlaceholder content={doc2.mediaPlaceholder} />
-      </div>
-
-      <div className="intro-model-grid">
-        {doc2.models.map((model) => (
-          <ModelCard key={model.id} model={model} onOpenTribunal={onOpenTribunal} />
-        ))}
       </div>
     </section>
   );
