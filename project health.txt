@@ -1,0 +1,154 @@
+project health:-
+
+🗺️ Project Map
+Scanned project-owned source/config in c:\Users\HP\Downloads\Kautilya Code. Vendor/generated/cache folders were enumerated and dependency-audited, not line-audited: node_modules/ 16,633 files, backened/KAUTILYA LAB/node_modules/, dist/, .uv-cache/, .idea/, .trae/.
+
+Scanned source/config:
+package.json, package - Copy.json, package-lock.json, .env variable names only, .env.example, .gitignore, vite.config.*, tsconfig.*, eslint.config.js, tailwind.config.js, postcss.config.js, server.js, scripts/*, dataset/*, src/**/*, backened/**/*, supabase/functions/**/*, supabase/migrations/*.
+
+Important note: supabase/ and dataset/ are ignored by .gitignore, so local deployment-critical code may not be in version control.
+
+✅ What Works
+npm run build → production frontend build passes. Confidence: HIGH.
+src/navigation/AppRouter.tsx:13-40 → routes /, /login, /dashboard, /builder, /docs are wired. Confidence: HIGH.
+src/lib/supabaseClient.ts:16-23 → Supabase client initializes and fails fast if required Vite env vars are absent. Confidence: HIGH.
+src/features/auth/LoginPage.tsx:121-139 → email/password auth flow has try/catch/finally and disables submit while loading. Confidence: MEDIUM.
+src/navigation/ProtectedRoute.tsx:17-31 → normal Supabase session check and auth subscription work. Edge case failure is not handled. Confidence: MEDIUM.
+src/theme/AppThemeProvider.tsx:227-250,405-435 → theme persistence and CSS variable application work, with bad localStorage reads handled. Confidence: HIGH.
+src/features/builder-lab/preview.tsx:32-61,116-131 → HTML preview console bridge and message listener work for local preview documents. Confidence: MEDIUM.
+src/features/kautilya-docs/KautilyaDocs.tsx:446-455,586-663 → local draft loading and local “Light AI” helpers work as local-only tools. Confidence: HIGH.
+backened/KAUTILYA LAB/code-server.js:1183-1308 → /api/code can stream AI work if backend deps exist and OPENROUTER_API_KEY or session BYOK is present. Confidence: MEDIUM.
+supabase/functions/message-send/index.ts:428-453,498-524 → Supabase Edge Function validates auth and chat ownership before AI send. Confidence: MEDIUM.
+💥 What Will Fail
+server.js:5 → imports ./models/selector.js, but models/selector.js does not exist at repo root. 🔴 CRITICAL. Root server crashes on start.
+package.json:8-10 + missing backened/KAUTILYA LAB/package.json → backend depends on a misplaced package - Copy.json; fresh installs are not reproducible. 🔴 CRITICAL.
+.env.example:1-2 → not a usable env template. 🟡 WARNING. New setup fails without guessing env names.
+src/navigation/ProtectedRoute.tsx:17-20 → rejected getSession() promise leaves loading stuck forever. 🟡 WARNING.
+src/features/auth/LoginPage.tsx:93-110,142-156 → OAuth and password reset lack try/catch; thrown SDK/network errors leave bad UI state. 🟡 WARNING.
+src/features/dashboard/Dashboard.tsx:195-196 → “Connect key” button has no onClick. 🟡 WARNING.
+src/features/builder-lab/Aipanel.tsx:404 → onSetApiKey is renamed to _onSetApiKey and never used. 🟡 WARNING.
+src/features/builder-lab/BuilderShell.tsx:2047-2072 → failed file load sets text state but keeps stale editor content. 🟡 WARNING.
+src/features/builder-lab/BuilderShell.tsx:2449-2456 → non-OK key storage response is treated as success. 🟡 WARNING.
+src/features/builder-lab/RuntimeTerminal.tsx:299-403 → terminal effect captures initial callbacks/state; cwd/runtime/workspace context can go stale. 🟡 WARNING.
+backened/KAUTILYA LAB/infra/providers.js:49-51,70-72,85-87 → provider errors are parsed as JSON without response.ok; failures silently return empty content. 🔴 CRITICAL.
+supabase/functions/usage-reset/index.ts:119-141 → any authenticated non-admin can reset usage if service role key exists. 🔴 CRITICAL.
+🎭 What Is Fake / Placeholder
+.env.example:1-2 → pretends to be env documentation; reality: joke text.
+src/features/dashboard/Dashboard.tsx:24-73 → dashboard stats/sessions/divisions/notifications are mock constants.
+src/features/dashboard/Dashboard.tsx:190-196 → API Wallet pretends to connect keys; reality: UI-only.
+src/features/dashboard/Dashboard.tsx:337 → Community action is empty.
+src/features/builder-lab/BuilderShell.tsx:76-91 → starter code throws Wire to real JWT library.
+src/features/builder-lab/Aipanel.tsx:1252-1270 → Figma/Notion/Linear/Kautilya Docs imports are disabled “SOON”.
+src/features/builder-lab/Aipanel.tsx:1326 → “Claude Skills” toggle is local UI state only.
+src/features/kautilya-docs/KautilyaDocs.tsx:586-663,1330-1331 → “Light AI” is explicitly local; no real AI call.
+src/features/kautilya-docs/KautilyaDocs.tsx:1326 → settings button is disabled placeholder.
+backened/KAUTILYA LAB/messenger-bridge.js:78-86 → mock messenger mode returns fake source data.
+supabase/functions/*/test.ts → multiple mock/fake tokens and placeholder tests.
+🤖 AI Layer Health
+The AI layer is partially real, not purely mocked. OpenRouter orchestration is wired in backened/KAUTILYA LAB/pipeline/orchestrator.js:135-149; BYOK provider calls exist in infra/providers.js:33-90; Supabase AI send exists in supabase/functions/message-send/index.ts:268-407.
+
+Major problems:
+
+Prompting leaks reasoning: orchestrator.js:352-360 explicitly demands <reasoning> output.
+Stage failures are swallowed: orchestrator.js:191-197 returns failure text and keeps going.
+Token handling is crude: output caps exist (max_tokens: 2000), but no real request-token budgeting or graceful truncation strategy.
+BYOK is backend-capable but UI-broken: Aipanel.tsx:404, Dashboard wallet Dashboard.tsx:190-196.
+Streaming is fragile: BuilderShell.tsx:2834-2839 ignores non-JSON SSE chunks such as [DONE].
+AI errors leak upstream messages: message-send/index.ts:599, voice-interact/index.ts:597, server.js:197.
+Rate limiting exists only on selected routes; runtime/fs/session routes are effectively open.
+🔐 Security Issues
+🔴 CRITICAL → code-server.js:161 uses open cors() and no auth middleware.
+🔴 CRITICAL → code-server.js:1703-1809 exposes command execution without auth.
+🔴 CRITICAL → runtime.js:74,83,96,335 runs shell commands locally and passes full process.env to child processes.
+🔴 CRITICAL → code-server.js:2131-2260 exposes read/write/move/delete filesystem APIs without auth.
+🔴 CRITICAL → session.js:180-184 persists raw session API keys to JSON session files.
+🔴 CRITICAL → usage-reset/index.ts:119-141 lets non-admin authenticated users use service role reset path.
+🟡 WARNING → supabase/migrations/20260314130000_memory_sessions.sql:3-60 creates memory table/search without RLS policies.
+🟡 WARNING → IntroShaderLines.tsx:15 loads old Three.js from CDN at runtime.
+🟡 WARNING → preview.tsx:142-152 external preview iframe has no sandbox.
+🟡 WARNING → npm audit reports 7 vulnerabilities: high in vite, picomatch, flatted; moderate in postcss, dompurify, brace-expansion, monaco-editor.
+⚡ Performance Issues
+dist/assets/index-*.js → 1,191.81 kB minified, 330.56 kB gzip. Add route-level code splitting.
+code-server.js:2102-2118 → file tree skips only node_modules, .git, .DS_Store; it still walks dist, .uv-cache, dataset, supabase.
+spotlight-card.tsx:133-152 → every GlowCard attaches a document pointermove listener.
+KautilyaDocs.tsx:928-930 → writes entire draft to localStorage on every draft change.
+KautilyaDocs.tsx:1075-1096 → stores uploaded images as base64 in localStorage; quota/performance failure likely.
+BuilderShell.tsx, Aipanel.tsx, KautilyaDocs.tsx, code-server.js → huge monoliths; expensive rerender and maintenance surface.
+🧯 Error Handling Gaps
+ProtectedRoute.tsx:17-20 → no .catch; route can spin forever.
+Dashboard.tsx:324-330 → logout failure only logs to console.
+BuilderShell.tsx:2145 → sketch save failure is swallowed.
+BuilderShell.tsx:2249-2257 → save failure only logs, no user feedback.
+BuilderShell.tsx:3291-3329 → create/move/delete ignore response.ok.
+providers.js:49-87 → upstream provider failures become empty strings.
+supabase/functions/message-send/index.ts:639-644 → usage increment failure is logged but request still succeeds, causing billing/limit drift.
+voice-interact/index.ts:287 → String.fromCharCode(...audioArray) can crash for large TTS output.
+🏗️ Code Quality Issues
+src/**/*.js duplicates src/**/*.tsx; compiled JS and TS source can drift.
+package - Copy.json is a backend manifest in the wrong location.
+Folder name backened is misspelled; .gitignore:1 says backend/node_modules/.
+npm run lint fails: 65 problems, 55 errors.
+RuntimeTerminal.tsx:463-464 reads refs during render; React Compiler flags it.
+mac-os-dock.tsx:176-205 self-referential callback is flagged by React hooks lint.
+BuilderShell.tsx has many any types and too many responsibilities.
+Mojibake appears in backend comments/strings, e.g. code-server.js:165-170.
+📦 Dependency & Config Issues
+package.json:16-35 lacks backend deps used by root/backend servers; they exist in misplaced package - Copy.json:16-23.
+.env.example:1-2 is unusable.
+.gitignore:2,10 ignores supabase/ and dataset/, including migrations/functions/training data.
+vite.config.ts:15-25 proxies /api/chat to 3001 and generic /api to 3002; ordering works, but production deployment has no equivalent config.
+npm outdated shows outdated vite, postcss, @supabase/supabase-js, React, router, Tailwind, TypeScript, tree-sitter, etc.
+No real test script in root package.json.
+🖥️ UI Broken States
+Dashboard.tsx:195-196 → Connect key button does nothing.
+Dashboard.tsx:337 → Community nav does nothing.
+LoginPage.tsx:241-258 → inputs rely on placeholders, no labels/aria labels.
+RuntimeTerminal.tsx:463-464 → STOP button disabled state depends on ref, so UI may not update.
+KautilyaDocs.tsx:1326 → disabled settings button.
+Aipanel.tsx:1252-1270 → import menu shows unavailable integrations.
+PreviewSection.tsx:135-152 → external preview cannot forward console unless page cooperates.
+🔁 State Management Issues
+BuilderShell.tsx:1717-1723 → session ID is localStorage-only and not tied to authenticated Supabase user.
+RuntimeTerminal.tsx:299-403 → stale closures for command streaming state.
+BuilderShell.tsx:2047-2072 → active file state and editor content can desync after failed fetch.
+BuilderShell.tsx:2411-2418 → rejecting a diff in write mode writes old content back, potentially overwriting newer user edits.
+InfoCard.tsx:125,132 → localStorage reads/writes can throw if storage is blocked.
+KautilyaDocs.tsx:928-930 → no quota handling for persistent draft state.
+🚀 Top 10 Improvements (ranked by impact)
+Add auth to every local backend route.
+Fix: app.use('/api', requireSupabaseUser);
+
+Disable unauthenticated local command execution.
+Fix: if (!user || !grant.exec) return res.status(403).json({ error: 'Forbidden' });
+
+Stop passing secrets into child processes.
+Fix: env: { PATH: process.env.PATH, NODE_ENV: process.env.NODE_ENV }
+
+Fix BYOK UI wiring and response validation.
+Fix: if (!res.ok) throw new Error((await res.json()).error ?? 'Key rejected');
+
+Move backend manifest into backened/KAUTILYA LAB/package.json or merge deps into root.
+Fix: add express, cors, dotenv, @tavily/core, zod to the actual install path.
+
+Replace .env.example with a real schema-backed template.
+Fix: const Env = z.object({ VITE_SUPABASE_URL: z.string().url(), OPENROUTER_API_KEY: z.string().optional() });
+
+Sanitize AI/provider errors.
+Fix: if (!r.ok) throw new Error('Provider request failed');
+
+Add Supabase RLS for memory tables and remove service-role fallback reset.
+Fix: alter table public.memory_sessions enable row level security;
+
+Split the frontend bundle by route.
+Fix: const BuilderShell = lazy(() => import('@/features/builder-lab/BuilderShell'));
+
+Replace dashboard/docs/wallet mocks with real API-backed state.
+Fix: const { data } = await supabase.from('profiles').select('*').single();
+
+📊 Audit Summary Score
+Overall Health: 3/10
+AI Layer: 4/10
+Security: 1/10
+Performance: 5/10
+Code Quality: 4/10
+Error Handling: 3/10
